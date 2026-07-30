@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedoraX - Admin Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #51b6b6;
+            --secondary-color: #99D9D9;
+            --dark-color: #51b6b6;
+            --light-color: #f5f7fa;
+            --text-color: #333;
+            --border-color: #e0e0e0;
+            --success-color: #4CAF50;
+            --warning-color: #FF9800;
+            --danger-color: #F44336;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            font-size: 18px; /* Increased base font size */
+        }
+        
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .admin-sidebar {
+            width: 450px; /* Increased width */
+            background-color: var(--dark-color);
+            color: white;
+            padding: 50px 0; /* Increased padding */
+            position: fixed;
+            height: 100%;
+            transition: all 0.3s;
+            z-index: 1000;
+            font-size: 28px; /* Increased font size */
+        }
+        .menu-toggle {
+            position: fixed; /* Change to fixed to keep it visible when scrolling */
+            top: 20px;
+            left: 20px; /* Position at the left instead of right */
+            background-color: var(--dark-color);
+            border: none;
+            color: white;
+            font-size: 24px; /* Larger font size */
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            z-index: 1001;
+            transition: all 0.3s ease;
+        }
+        .admin-logo {
+            padding: 0 30px 30px; /* Increased padding */
+            text-align: center;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1); /* Thicker border */
+        }
+        
+        .admin-logo .logo {
+            font-size: 50px; 
+            /* Increased size */
+        }
+        
+        .admin-logo .logo b {
+            color: black;
+        }
+        
+        .admin-logo span {
+            display: block;
+            font-size: 36px; /* Increased size */
+            font-weight: bold;
+            color: white;
+            margin-top: 10px;
+        }
+        
+        .admin-menu {
+            list-style: none;
+            padding: 0;
+            margin-top: 30px; /* Increased margin */
+        }
+        
+        .admin-menu li {
+            padding: 15px 30px; /* Increased padding */
+            border-left: 4px solid transparent; /* Thicker border */
+            transition: all 0.3s;
+        }
+        
+        .admin-menu li:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid var(--primary-color); /* Thicker border */
+        }
+        
+        .admin-menu li.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid var(--primary-color); /* Thicker border */
+        }
+        
+        .admin-menu a {
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-size: 24px; /* Increased font size */
+        }
+        
+        .admin-menu i {
+            margin-right: 15px; /* Increased margin */
+            width: 30px; /* Increased width */
+            text-align: center;
+            font-size: 28px; /* Increased icon size */
+        }
+        
+        .admin-main {
+            flex: 1;
+            margin-left: 450px; /* Increased margin to match sidebar */
+            padding: 70px; /* Increased padding */
+        }
+        
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px; /* Increased margin */
+            padding-bottom: 20px; /* Increased padding */
+            border-bottom: 2px solid var(--border-color); /* Thicker border */
+        }
+        
+        .admin-header h1 {
+            font-size: 32px; /* Increased size */
+            color: var(--dark-color);
+            margin: 0;
+        }
+        
+        .admin-user {
+            display: flex;
+            align-items: center;
+        }
+        
+        .admin-user span {
+            margin-right: 20px; /* Increased margin */
+            font-weight: 500;
+            font-size: 22px; /* Increased size */
+        }
+        
+        .admin-user img {
+            width: 60px; /* Increased size */
+            height: 60px; /* Increased size */
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .admin-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); /* Increased min width */
+            gap: 30px; /* Increased gap */
+            margin-bottom: 40px; /* Increased margin */
+        }
+        
+        .admin-card {
+            background: white;
+            border-radius: 12px; /* Increased radius */
+            padding: 30px; /* Increased padding */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); /* Stronger shadow */
+            display: flex;
+            align-items: center;
+            transition: transform 0.3s;
+        }
+        
+        .admin-card:hover {
+            transform: translateY(-8px); /* More pronounced hover effect */
+        }
+        
+        .card-icon {
+            width: 80px; /* Increased size */
+            height: 80px; /* Increased size */
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 25px; /* Increased margin */
+            color: white;
+            font-size: 32px; /* Increased size */
+        }
+        
+        .card-info h3 {
+            font-size: 20px; /* Increased size */
+            color: #7f8c8d;
+            margin: 0 0 10px; /* Increased margin */
+        }
+        
+        .card-info p {
+            font-size: 32px; /* Increased size */
+            font-weight: bold;
+            margin: 0;
+            color: var(--dark-color);
+        }
+        
+        .admin-section {
+            background: white;
+            border-radius: 12px; /* Increased radius */
+            padding: 30px; /* Increased padding */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); /* Stronger shadow */
+            margin-bottom: 30px; /* Increased margin */
+        }
+        
+        .admin-section h2 {
+            font-size: 26px; /* Increased size */
+            color: var(--dark-color);
+            margin-top: 0;
+            margin-bottom: 30px; /* Increased margin */
+        }
+        
+        /* Table Styles */
+        .admin-table-container {
+            overflow-x: auto;
+        }
+        
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px; /* Increased radius */
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); /* Stronger shadow */
+        }
+        
+        .admin-table th, .admin-table td {
+            padding: 18px 20px; /* Increased padding */
+            text-align: left;
+            border-bottom: 2px solid var(--border-color); /* Thicker border */
+            font-size: 18px; /* Increased font size */
+        }
+        
+        .admin-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--dark-color);
+            text-transform: uppercase;
+            font-size: 16px; /* Increased size */
+        }
+        
+        .admin-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 8px 12px; /* Increased padding */
+            border-radius: 6px; /* Increased radius */
+            font-size: 16px; /* Increased size */
+            font-weight: 500;
+        }
+        
+        .status-badge.active {
+            background-color: #e3f9e5;
+            color: var(--success-color);
+        }
+        
+        .status-badge.pending {
+            background-color: #fff8e1;
+            color: var(--warning-color);
+        }
+        
+        .status-badge.rejected {
+            background-color: #ffebee;
+            color: var(--danger-color);
+        }
+        
+        .status-badge.suspended {
+            background-color: #f0f0f0;
+            color: #9e9e9e;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 12px; /* Increased gap */
+        }
+        
+        .btn-action {
+            background: none;
+            border: none;
+            width: 40px; /* Increased size */
+            height: 40px; /* Increased size */
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 20px; /* Increased icon size */
+        }
+        
+        .btn-action:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .view-btn {
+            color: var(--primary-color);
+        }
+        
+        .edit-btn {
+            color: var(--warning-color);
+        }
+        
+        .delete-btn {
+            color: var(--danger-color);
+        }
+        
+        .approve-btn {
+            background-color: var(--success-color);
+            color: white;
+            padding: 8px 16px; /* Increased padding */
+            border-radius: 6px; /* Increased radius */
+            font-size: 16px; /* Increased size */
+            border: none;
+            cursor: pointer;
+        }
+        
+        .reject-btn {
+            background-color: var(--danger-color);
+            color: white;
+            padding: 8px 16px; /* Increased padding */
+            border-radius: 6px; /* Increased radius */
+            font-size: 16px; /* Increased size */
+            border: none;
+            cursor: pointer;
+        }
+        
+        .suspend-btn {
+            background-color: var(--warning-color);
+            color: white;
+            padding: 8px 16px; /* Increased padding */
+            border-radius: 6px; /* Increased radius */
+            font-size: 16px; /* Increased size */
+            border: none;
+            cursor: pointer;
+        }
+        
+        .admin-pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px; /* Increased margin */
+            gap: 10px; /* Increased gap */
+        }
+        
+        .page-link {
+            padding: 12px 18px; /* Increased padding */
+            border: 2px solid var(--border-color); /* Thicker border */
+            border-radius: 6px; /* Increased radius */
+            text-decoration: none;
+            color: var(--dark-color);
+            transition: all 0.3s;
+            font-size: 18px; /* Increased size */
+        }
+        
+        .page-link:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .page-link.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 25px; /* Increased margin */
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 10px; /* Increased margin */
+            font-weight: 500;
+            font-size: 20px; /* Increased size */
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 15px; /* Increased padding */
+            border: 2px solid var(--border-color); /* Thicker border */
+            border-radius: 8px; /* Increased radius */
+            font-size: 18px; /* Increased size */
+        }
+        
+        .btn {
+            padding: 12px 24px; /* Increased padding */
+            border-radius: 8px; /* Increased radius */
+            font-size: 18px; /* Increased size */
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+        }
+        
+        .btn-primary:hover {
+            background-color: #3a9a9a;
+        }
+        
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+            border: none;
+        }
+        .admin-sidebar.collapsed + .admin-main .menu-toggle,
+        .admin-sidebar.collapsed .menu-toggle {
+            left: 20px; /* Keep it at left edge when collapsed */
+        }
+        
+        /* When sidebar is expanded, move button with the sidebar */
+        .admin-sidebar:not(.collapsed) .menu-toggle {
+            left: 380px; /* Position near the right edge of expanded sidebar */
+        }
+        
+        /* Add transition effect for smoother movement */
+        .admin-sidebar, .admin-main, .menu-toggle {
+            transition: all 0.3s ease;
+        }
+        
+        /* Make sure content doesn't get hidden under the collapsed sidebar */
+        .admin-sidebar.collapsed {
+            width: 80px;
+            overflow: hidden;
+        }
+        
+        .admin-sidebar.collapsed .admin-logo span,.admin-sidebar.collapsed .admin-logo strong ,
+        .admin-sidebar.collapsed .admin-menu a span {
+            display: none;
+        }
+        
+        .admin-main.expanded {
+            margin-left: 80px;
+        }
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 100px auto;
+            padding: 40px; /* Increased padding */
+            border-radius: 12px; /* Increased radius */
+            width: 600px; /* Increased width */
+            max-width: 90%;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2); /* Stronger shadow */
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px; /* Increased margin */
+            padding-bottom: 20px; /* Increased padding */
+            border-bottom: 2px solid var(--border-color); /* Thicker border */
+        }
+        
+
+        .modal-header h2 {
+            font-size: 28px; /* Increased size */
+            margin: 0;
+        }
+        
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 20px; /* Increased gap */
+            margin-top: 40px; /* Increased margin */
+        }
+        
+        /* Responsive Styles */
+        @media (max-width: 1200px) {
+            .admin-sidebar {
+                width: 80px;
+                overflow: hidden;
+            }
+            
+            .admin-logo span,
+            .admin-menu li a span {
+                display: none;
+            }
+            
+            .admin-menu li {
+                text-align: center;
+                padding: 20px 10px; /* Increased padding */
+            }
+            
+            .admin-menu i {
+                margin-right: 0;
+                font-size: 24px; /* Increased size */
+            }
+            
+            .admin-main {
+                margin-left: 80px;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .admin-cards {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .admin-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                gap: 10px; /* Increased gap */
+            }
+            
+            .admin-main {
+                padding: 40px; /* Adjusted padding */
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .admin-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .admin-user {
+                margin-top: 20px; /* Increased margin */
+            }
+            
+            .modal-content {
+                width: 95%;
+                padding: 30px; /* Adjusted padding */
+            }
+        }
+
+        /* Activity List Styles */
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px; /* Increased gap */
+        }
+        
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 20px; /* Increased padding */
+            background-color: #f8f9fa;
+            border-radius: 12px; /* Increased radius */
+        }
+        
+        .activity-icon {
+            width: 60px; /* Increased size */
+            height: 60px; /* Increased size */
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 25px; /* Increased margin */
+            font-size: 28px; /* Increased size */
+        }
+        
+        .activity-details {
+            flex: 1;
+        }
+        
+        .activity-details p {
+            margin: 0;
+            font-weight: 500;
+            font-size: 20px; /* Increased size */
+        }
+        
+        .activity-time {
+            font-size: 16px; /* Increased size */
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        
+
+/* Optional: show it always */
+
+    </style>
+</head>
+<body>
+    <!-- Rest of the HTML content remains exactly the same -->
+    <!-- Only the CSS has been modified to increase sizes -->
+    
+    <div class="admin-container">
+        <!-- Sidebar Navigation -->
+        <div class="admin-sidebar">
+            <button class="menu-toggle" id="sidebarToggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="admin-logo">
+                <!-- Sidebar Toggle -->
+
+
+                <div class="logo"><strong>Medora<b>X</b></strong></div>
+                <span>Admin Panel</span>
+            </div>
+            <ul class="admin-menu">
+                <li class="active"><a href="#dashboard"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
+                <li><a href="#users"><i class="fas fa-users"></i> <span>Manage Users</span></a></li>
+                <li><a href="#distributors"><i class="fas fa-user-tie"></i> <span>Approve Distributors</span></a></li>
+                <li><a href="#reports"><i class="fas fa-chart-bar"></i> <span>Reports</span></a></li>
+                <li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="admin-main">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="dashboard-section">
+                <div class="admin-header">
+                    <h1>Admin Dashboard</h1>
+                    <div class="admin-user">
+                        <span>Welcome, {{ session['name'] }}</span>
+                        <i class="fa-solid fa-circle-user" id="userDropdown" data-bs-toggle="dropdown" style="font-size: 35px; color: #99D9D9; cursor: pointer;"></i>
+
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <li><span class="dropdown-item-text">{{ session['name'] }}</span></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="/logout">Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="admin-cards">
+                    <div class="admin-card">
+                        <div class="card-icon" style="background-color: var(--primary-color);">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Total Distributors</h3>
+                            <p>{{ total_distributors }}</p>
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <div class="card-icon" style="background-color: var(--success-color);">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Approved Distributors</h3>
+            <p>{{ approved_distributors }}</p>
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <div class="card-icon" style="background-color: var(--warning-color);">
+                            <i class="fas fa-store"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Total Retailers</h3>
+            <p>{{ total_retailers }}</p>
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <div class="card-icon" style="background-color: var(--danger-color);">
+                            <i class="fas fa-user-clock"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Pending Approvals</h3>
+                            <p>{{ pending_approvals }}</p>
+                        </div>
+                    </div>
+                </div>
+
+               <!-- Replace the Recent Orders section with this Recent Activity section -->
+<!-- Replace the Recent Orders section with this Recent Activity section -->
+<div class="admin-section">
+    <h2>Recent Activity</h2>
+    <div class="activity-list">
+        {% if recent_activities %}
+            {% for activity in recent_activities %}
+            <div class="activity-item">
+                <div class="activity-icon">
+                    {% if activity.type == 'user_registration' %}
+                        <i class="fas fa-user-plus"></i>
+                    {% elif activity.type == 'order_placed' %}
+                        <i class="fas fa-shopping-cart"></i>
+                    {% elif activity.type == 'distributor_approval' %}
+                        <i class="fas fa-user-check"></i>
+                    {% elif activity.type == 'user_deletion' %}
+                        <i class="fas fa-user-minus"></i>
+                    {% else %}
+                        <i class="fas fa-bell"></i>
+                    {% endif %}
+                </div>
+                <div class="activity-details">
+                    <p>{{ activity.message }}</p>
+                    <div class="activity-time">
+                        {{ activity.timestamp.strftime('%Y-%m-%d %H:%M') }}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="text-align: center;">No recent activities</p>
+        {% endif %}
+    </div>
+</div>
+            </section>
+
+            <!-- Manage Users Section -->
+            <!-- Replace the entire Manage Users Section (id="users") with this version -->
+<!-- Replace the entire Manage Users Section (id="users") with this version -->
+<section id="users" class="users-section" style="display: none;">
+    <div class="admin-header">
+        <h1>Manage Users</h1>
+        <div class="admin-filter">
+            <select id="userTypeFilter" class="form-control">
+                <option value="all">All Users</option>
+                <option value="distributor">Distributors</option>
+                <option value="retailer">Retailers</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="admin-actions">
+        <input type="text" id="userSearch" placeholder="Search users..." class="form-control">
+    </div>
+
+    <div class="admin-section">
+        <div class="admin-table-container">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Type</th>
+                        <th>License Number</th>
+                        <th>Status</th>
+                        <th>Registered</th>
+                        <th>Business Name</th>
+                        
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if distributors %}
+                        {% for distributor in distributors %}
+                        <tr>
+                            <td>{{ distributor.distributor_id }}</td>
+                            <td>{{ distributor.username }}</td>
+                            <td>{{ distributor.email }}</td>
+                            <td>{{ distributor.phone }}</td>
+                            <td>Distributor</td>
+                            <td>{{ distributor.drug_license_number }}</td>
+                            <td>
+                                <span class="status-badge {% if distributor.approval_status == 'Approved' %}active{% elif distributor.approval_status == 'Pending' %}pending{% else %}rejected{% endif %}">
+                                    {{ distributor.approval_status }}
+                                </span>
+                            </td>
+                            <td>{{ distributor.registered_on.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ distributor.business_name }}</td>
+                            <td>
+                                
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    {% if retailers %}
+                        {% for retailer in retailers %}
+                        <tr>
+                            <td>{{ retailer.retailer_id }}</td>
+                            <td>{{ retailer.username }}</td>
+                            <td>{{ retailer.email }}</td>
+                            <td>{{ retailer.phone }}</td>
+                            <td>Retailer</td>
+                            <td>{{ retailer.business_license_number }}</td>
+                            <td>
+                                {% set approved_count = retailer.distributor_approvals|selectattr('status', 'equalto', 'Approved')|list|length %}
+                                <span class="status-badge active">
+                                    Approved by {{ approved_count }}
+                                </span>
+                                {% if approved_count > 0 %}
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-link dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                        View Approvals
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        {% for approval in retailer.distributor_approvals %}
+                                            {% if approval.status == 'Approved' %}
+                                            <li class="dropdown-item">
+                                                {{ approval.distributor.business_name }}
+                                                <small class="text-muted d-block">
+                                                    {{ approval.decision_date.strftime('%Y-%m-%d') }}
+                                                </small>
+                                            </li>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td>{{ retailer.registered_on.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ retailer.business_name }}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <!-- Delete button removed for retailers -->
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    {% if not distributors and not retailers %}
+                        <tr>
+                            <td colspan="10" style="text-align: center;">No users found</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    
+</section>
+            <!-- Approve Distributors Section -->
+            <section id="distributors" class="distributors-section" style="display: none;">
+                <div class="admin-header">
+                    <h1>Approve Distributors</h1>
+                    <div class="admin-filter">
+                        <select id="distributorFilter" class="form-control">
+                            <option value="pending">Pending Approval</option>
+                            <option value="all">All Distributors</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="admin-section">
+                    <div class="admin-table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>License Number</th>
+                                    <th>Contact Person</th>
+                                    <th>Business name</th>
+                                    <th>License photo</th>
+                                    <th>Registered on</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <table class="admin-table">
+    
+    <tbody>
+        {% if distributors %}
+            {% for distributor in distributors %}
+            <tr>
+                <td>{{ distributor.distributor_id }}</td>
+                <td>{{ distributor.username }}</td>
+                <td>{{ distributor.drug_license_number }}</td>
+                <td>{{ distributor.phone }}</td>
+                <td>{{ distributor.business_name }}</td>
+                <td>
+                    <a href="{{ url_for('serve_license', filename=distributor.license_photo) }}" target="_blank">
+                        View License
+                    </a>
+                </td>
+                <td>{{ distributor.registered_on.strftime('%Y-%m-%d') }}</td>
+                <td>
+                    <span class="status-badge 
+                        {% if distributor.approval_status == 'Approved' %}active
+                        {% elif distributor.approval_status == 'Pending' %}pending
+                        {% else %}rejected{% endif %}">
+                        {{ distributor.approval_status }}
+                    </span>
+                </td>
+                <td>
+                    {% if distributor.approval_status == 'Pending' %}
+                    <form method="post" action="{{ url_for('approve_distributor', distributor_id=distributor.distributor_id) }}" style="display: inline;">
+                        <button type="submit" class="approve-btn">Approve</button>
+                    </form>
+                    <form method="post" action="{{ url_for('reject_distributor', distributor_id=distributor.distributor_id) }}" style="display: inline;">
+                        <button type="submit" class="reject-btn">Reject</button>
+                    </form>
+                    {% else %}
+                    <span>No actions available</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        {% else %}
+            <tr>
+                <td colspan="9" style="text-align: center;">No distributors found</td>
+            </tr>
+        {% endif %}
+    </tbody>
+</table>
+                        </table>
+                    </div>
+                </div>
+
+                
+            </section>
+
+            <!-- Reports Section -->
+            <!-- Reports Section -->
+<section id="reports" class="reports-section" style="display: none;">
+    <div class="admin-header">
+        <h1>Reports & Analytics</h1>
+        <div class="admin-actions">
+            <button class="btn btn-primary" id="refreshReports">
+                <i class="fas fa-sync-alt"></i> Refresh Data
+            </button>
+            <button class="btn btn-primary" id="exportExcel">
+                <i class="fas fa-file-excel"></i> Export to Excel
+            </button>
+            <button class="btn btn-danger" id="exportPDF">
+        <i class="fas fa-file-pdf"></i> Export to PDF
+    </button>
+        </div>
+    </div>
+
+    <div class="admin-section">
+        <h2>User Registrations (Last 30 Days)</h2>
+        <div class="chart-container" style="position: relative; height:400px; width:100%">
+            <canvas id="registrationsChart"></canvas>
+        </div>
+    </div>
+
+    <div class="admin-section">
+        <h2>Order Volume by Distributor</h2>
+        <div class="chart-container" style="position: relative; height:400px; width:100%">
+            <canvas id="ordersChart"></canvas>
+        </div>
+    </div>
+    <div class="admin-section">
+    <h2>Medicine Sales</h2>
+    <div class="chart-container" style="position: relative; height:400px; width:100%">
+        <canvas id="medicineSalesChart"></canvas>
+    </div>
+    <div class="admin-table-container" style="margin-top: 30px;">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Medicine Name</th>
+                    <th>Total Quantity Sold</th>
+                    <th>Total Revenue</th>
+                </tr>
+            </thead>
+            <tbody id="medicineSalesTableBody">
+                <!-- Data will be populated by JavaScript -->
+            </tbody>
+        </table>
+    </div>
+</div>
+</section>
+     
+    
+
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New User</h2>
+                <button class="btn-action" onclick="closeModal('addUserModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="addUserForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="role">Role</label>
+                    <select id="role" class="form-control" required>
+                        <option value="admin">Admin</option>
+                        <option value="distributor">Distributor</option>
+                        <option value="retailer">Retailer</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addUserModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Distributor Modal -->
+    <div id="viewDistributorModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Distributor Details</h2>
+                <button class="btn-action" onclick="closeModal('viewDistributorModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="distributorDetails">
+                <p>No distributor details available</p>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-primary" onclick="closeModal('viewDistributorModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logout Modal -->
+    <div id="logoutModal" class="modal-overlay">
+        <div class="modal-content">
+            <h2>Confirm Logout</h2>
+            <p>Are you sure you want to logout from the admin panel?</p>
+            <div class="modal-actions">
+                <button id="cancelLogout" class="btn btn-secondary">Cancel</button>
+                <button id="confirmLogout" class="btn btn-danger" >Logout</button>
+            </div>
+        </div>
+    </div>
+    <!-- Add these after your existing script imports -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Section switching
+            const sections = {
+                dashboard: document.querySelector('.dashboard-section'),
+                users: document.querySelector('.users-section'),
+                distributors: document.querySelector('.distributors-section'),
+                reports: document.querySelector('.reports-section')
+            };
+            
+            const menuItems = document.querySelectorAll('.admin-menu li a');
+            
+            function showSection(sectionId) {
+                // Hide all sections
+                Object.values(sections).forEach(section => {
+                    if (section) section.style.display = 'none';
+                });
+                
+                // Show selected section
+                if (sections[sectionId]) {
+                    sections[sectionId].style.display = 'block';
+                }
+                
+                // Update active menu item
+                menuItems.forEach(item => {
+                    item.parentElement.classList.remove('active');
+                    if (item.getAttribute('href') === `#${sectionId}`) {
+                        item.parentElement.classList.add('active');
+                    }
+                });
+            }
+            
+            // Handle menu clicks
+            menuItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const sectionId = this.getAttribute('href').substring(1);
+                    if (sectionId === 'logoutBtn') return;
+                    showSection(sectionId);
+                });
+            });
+            
+            // Show dashboard by default
+            showSection('dashboard');
+            
+            // Logout functionality
+            const logoutBtn = document.getElementById('logoutBtn');
+            const logoutModal = document.getElementById('logoutModal');
+            const cancelLogout = document.getElementById('cancelLogout');
+            const confirmLogout = document.getElementById('confirmLogout');
+            
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    logoutModal.style.display = 'block';
+                });
+            }
+            
+            if (cancelLogout) {
+                cancelLogout.addEventListener('click', function() {
+                    logoutModal.style.display = 'none';
+                });
+            }
+            
+            if (confirmLogout) {
+                confirmLogout.addEventListener('click', function() {
+                    window.location.href = '/logout';
+                });
+            }
+            
+            window.addEventListener('click', function(event) {
+                if (event.target.classList.contains('modal-overlay')) {
+                    event.target.style.display = 'none';
+                }
+            });
+            
+            // Add user button
+            const addUserBtn = document.getElementById('addUserBtn');
+            if (addUserBtn) {
+                addUserBtn.addEventListener('click', function() {
+                    document.getElementById('addUserModal').style.display = 'block';
+                });
+            }
+            
+            // Add user form submission
+            const addUserForm = document.getElementById('addUserForm');
+            if (addUserForm) {
+                addUserForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    // In a real app, this would be an AJAX call to the server
+                    const userData = {
+                        username: document.getElementById('username').value,
+                        email: document.getElementById('email').value,
+                        password: document.getElementById('password').value,
+                        role: document.getElementById('role').value
+                    };
+                    
+                    console.log('New user:', userData);
+                    alert('User created successfully!');
+                    closeModal('addUserModal');
+                    this.reset();
+                });
+            }
+            
+            // Filter functionality for distributors
+           
+            // Search functionality for users
+            const userSearch = document.getElementById('userSearch');
+            if (userSearch) {
+                userSearch.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase();
+                    const rows = document.querySelectorAll('.users-section .admin-table tbody tr');
+                    
+                    rows.forEach(row => {
+                        if (row.cells.length === 1) return; // Skip "no users" row
+                        
+                        const text = row.textContent.toLowerCase();
+                        if (text.includes(searchTerm)) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+                });
+            }
+        });
+        
+        // Modal functions
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        // User functions
+        function viewUser(userId) {
+            // In a real app, this would fetch user details
+            alert(`View user with ID: ${userId}`);
+        }
+        
+        function editUser(userId) {
+            // In a real app, this would open an edit form
+            alert(`Edit user with ID: ${userId}`);
+        }
+        
+        function suspendUser(userId) {
+            if (confirm('Are you sure you want to suspend this user?')) {
+                // In a real app, this would make an API call
+                alert(`User ${userId} suspended`);
+            }
+        }
+        
+        function activateUser(userId) {
+            if (confirm('Are you sure you want to activate this user?')) {
+                // In a real app, this would make an API call
+                alert(`User ${userId} activated`);
+            }
+        }
+        
+        // Distributor functions
+        function viewDistributor(distributorId) {
+            // In a real app, this would fetch distributor details
+            alert(`View distributor with ID: ${distributorId}`);
+        }
+        
+        function approveDistributor(distributorId) {
+            if (confirm('Are you sure you want to approve this distributor?')) {
+                // In a real app, this would make an API call
+                alert(`Distributor ${distributorId} approved`);
+            }
+        }
+        
+        function rejectDistributor(distributorId) {
+            if (confirm('Are you sure you want to reject this distributor?')) {
+                // In a real app, this would make an API call
+                alert(`Distributor ${distributorId} rejected`);
+            }
+        }
+        window.toggleSidebar = function() {
+                const sidebar = document.querySelector('.admin-sidebar');
+                const main = document.querySelector('.admin-main');
+                const toggleBtn = document.getElementById('sidebarToggle');
+                
+                sidebar.classList.toggle('collapsed');
+                main.classList.toggle('expanded');
+                
+                // Change icon based on sidebar state
+                if (sidebar.classList.contains('collapsed')) {
+                    toggleBtn.querySelector('i').className = 'fas fa-expand-arrows-alt';
+                } else {
+                    toggleBtn.querySelector('i').className = 'fas fa-bars';
+                }
+            }
+            // User Type Filter
+const userTypeFilter = document.getElementById('userTypeFilter');
+if (userTypeFilter) {
+    userTypeFilter.addEventListener('change', function() {
+        const type = this.value;
+        const rows = document.querySelectorAll('.users-section .admin-table tbody tr');
+        
+        rows.forEach(row => {
+            if (row.cells.length === 1) return; // Skip "no users" row
+            
+            const rowType = row.cells[4].textContent.toLowerCase();
+            if (type === 'all' || rowType === type) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+}
+// Filter functionality for distributors
+const distributorFilter = document.getElementById('distributorFilter');
+if (distributorFilter) {
+    distributorFilter.addEventListener('change', function() {
+        const status = this.value;
+        const rows = document.querySelectorAll('.distributors-section .admin-table tbody tr');
+        
+        rows.forEach(row => {
+            if (row.cells.length === 1) return; // Skip "no distributors" row
+            
+            // Show all rows if "all" is selected
+            if (status === 'all') {
+                row.style.display = '';
+                return;
+            }
+            
+            // For pending, show only rows with approve/reject buttons
+            if (status === 'pending') {
+                if (row.querySelector('.approve-btn')) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+                return;
+            }
+            
+            // For other statuses, check the status badge
+            const statusBadge = row.querySelector('.status-badge');
+            if (statusBadge) {
+                const rowStatus = statusBadge.textContent.trim().toLowerCase();
+                if (rowStatus === status) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            }
+        });
+    });
+}
+// Search functionality for users
+const userSearch = document.getElementById('userSearch');
+if (userSearch) {
+    userSearch.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        const rows = document.querySelectorAll('.users-section .admin-table tbody tr');
+        
+        rows.forEach(row => {
+            if (row.cells.length === 1) return; // Skip "no users" row
+            
+            const text = row.textContent.toLowerCase();
+            if (text.includes(searchTerm)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+}
+<!-- Add these right before the closing </body> tag -->
+// Add this to your existing JavaScript section
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize charts when reports section is shown
+    const reportsSection = document.getElementById('reports');
+    const observer = new MutationObserver(function(mutations) {
+        if (reportsSection.style.display !== 'none') {
+            loadReportData();
+        }
+    });
+    observer.observe(reportsSection, { attributes: true, attributeFilter: ['style'] });
+
+    // Refresh button
+    document.getElementById('refreshReports')?.addEventListener('click', loadReportData);
+
+    // Export buttons
+    document.getElementById('exportExcel')?.addEventListener('click', exportToExcel);
+    document.getElementById('exportPDF')?.addEventListener('click', exportToPDF);
+
+    // Chart instances
+    let registrationsChart, ordersChart;
+
+    function exportToExcel() {
+        fetch('/admin/reports-data')
+            .then(response => response.json())
+            .then(data => {
+                // Create a workbook
+                const wb = XLSX.utils.book_new();
+                
+                // User registrations worksheet
+                const dates = [];
+                const currentDate = new Date();
+                for (let i = 29; i >= 0; i--) {
+                    const date = new Date(currentDate);
+                    date.setDate(date.getDate() - i);
+                    dates.push(date.toISOString().split('T')[0]);
+                }
+                
+                const regData = dates.map(date => ({
+                    Date: date,
+                    'Distributor Registrations': data.distributor_registrations[date] || 0,
+                    'Retailer Registrations': data.retailer_registrations[date] || 0
+                }));
+                
+                const regWS = XLSX.utils.json_to_sheet(regData);
+                XLSX.utils.book_append_sheet(wb, regWS, "User Registrations");
+                
+                // Order volume worksheet
+                const orderData = data.order_volume.map(item => ({
+                    Distributor: item.distributor,
+                    'Order Count': item.order_count
+                }));
+                
+                const orderWS = XLSX.utils.json_to_sheet(orderData);
+                XLSX.utils.book_append_sheet(wb, orderWS, "Order Volume");
+                
+                // Export the workbook
+                XLSX.writeFile(wb, `MedoraX_Admin_Reports_${new Date().toISOString().split('T')[0]}.xlsx`);
+                 fetch('/admin/medicine-sales-data')
+                .then(response => response.json())
+                .then(medData => {
+                    const medSalesData = medData.medicine_sales.map(item => ({
+                        'Medicine Name': item.medicine_name,
+                        'Quantity Sold': item.total_quantity,
+                        'Total Revenue (₹)': item.total_revenue
+                    }));
+                    
+                    const medWS = XLSX.utils.json_to_sheet(medSalesData);
+                    XLSX.utils.book_append_sheet(wb, medWS, "Medicine Sales");
+                    
+                    // Export the workbook
+                    XLSX.writeFile(wb, `MedoraX_Admin_Reports_${new Date().toISOString().split('T')[0]}.xlsx`);
+                });
+            })
+            .catch(error => {
+                console.error('Error exporting to Excel:', error);
+                alert('Failed to export to Excel. Please try again.');
+            });
+    }
+
+    function exportToPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF('p', 'pt', 'a4');
+        
+        // Title
+        doc.setFontSize(20);
+        doc.setTextColor(81, 182, 182);
+        doc.text('MedoraX - Admin Reports', 300, 40, { align: 'center' });
+        
+        doc.setFontSize(12);
+        doc.setTextColor(0, 0, 0);
+        doc.text(`Generated on: ${new Date().toLocaleDateString()}`, 300, 60, { align: 'center' });
+        
+        // Get chart canvases
+        const regCanvas = document.getElementById('registrationsChart');
+        const ordersCanvas = document.getElementById('ordersChart');
+        
+        // Add a small delay to ensure charts are fully rendered
+        setTimeout(() => {
+            // Convert charts to images
+            html2canvas(regCanvas).then(regImg => {
+                const regImgData = regImg.toDataURL('image/png');
+                
+                // Add first page with registrations chart
+                doc.addImage(regImgData, 'PNG', 40, 80, 520, 300);
+                doc.text('User Registrations (Last 30 Days)', 300, 400, { align: 'center' });
+                
+                // Add second page with orders chart
+                html2canvas(ordersCanvas).then(ordersImg => {
+                    const ordersImgData = ordersImg.toDataURL('image/png');
+                    doc.addPage();
+                    doc.addImage(ordersImgData, 'PNG', 40, 80, 520, 300);
+                    doc.text('Order Volume by Distributor', 300, 400, { align: 'center' });
+                    
+                    // Save the PDF
+                    doc.save(`MedoraX_Admin_Reports_${new Date().toISOString().split('T')[0]}.pdf`);
+                });
+            });
+            html2canvas(document.getElementById('medicineSalesChart')).then(medImg => {
+            const medImgData = medImg.toDataURL('image/png');
+            doc.addPage();
+            doc.addImage(medImgData, 'PNG', 40, 80, 520, 300);
+            doc.text('Top Selling Medicines', 300, 400, { align: 'center' });
+            
+            // Save the PDF
+            doc.save(`MedoraX_Admin_Reports_${new Date().toISOString().split('T')[0]}.pdf`);
+        });
+        }, 500);
+    }
+
+    // Your existing loadReportData, updateRegistrationChart, and updateOrderVolumeChart functions remain the same
+});
+
+    // Global chart references
+    let registrationsChart;
+    let ordersChart;
+
+    // Function to load report data
+    function loadReportData() {
+        fetch('/admin/reports-data')
+            .then(response => response.json())
+            .then(data => {
+                updateRegistrationChart(data);
+                updateOrderVolumeChart(data);
+                updateMedicineSalesChart(data);
+            })
+            .catch(error => {
+                console.error('Error loading report data:', error);
+            });
+        fetch('/admin/medicine-sales-data')
+        .then(response => response.json())
+        .then(data => {
+            updateMedicineSalesChart(data);
+        })
+        .catch(error => {
+            console.error('Error loading medicine sales data:', error);
+        });
+    }
+
+    // Function to update registration chart
+    function updateRegistrationChart(data) {
+        const ctx = document.getElementById('registrationsChart').getContext('2d');
+        
+        // Prepare labels (dates)
+        const dates = [];
+        const currentDate = new Date();
+        for (let i = 29; i >= 0; i--) {
+            const date = new Date(currentDate);
+            date.setDate(date.getDate() - i);
+            dates.push(date.toISOString().split('T')[0]);
+        }
+
+        // Prepare distributor data
+        const distributorData = dates.map(date => data.distributor_registrations[date] || 0);
+        
+        // Prepare retailer data
+        const retailerData = dates.map(date => data.retailer_registrations[date] || 0);
+
+        // Destroy previous chart if exists
+        if (registrationsChart) {
+            registrationsChart.destroy();
+        }
+
+        registrationsChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: dates,
+                datasets: [
+                    {
+                        label: 'Distributor Registrations',
+                        data: distributorData,
+                        borderColor: 'rgb(75, 192, 192)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                        tension: 0.1,
+                        fill: true
+                    },
+                    {
+                        label: 'Retailer Registrations',
+                        data: retailerData,
+                        borderColor: 'rgb(54, 162, 235)',
+                        backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                        tension: 0.1,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Daily User Registrations'
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                },
+                scales: {
+                    x: {
+                        display: true,
+                        title: {
+                            display: true,
+                            text: 'Date'
+                        }
+                    },
+                    y: {
+                        display: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Registrations'
+                        },
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+    function updateMedicineSalesChart(data) {
+    const ctx = document.getElementById('medicineSalesChart').getContext('2d');
+    const tableBody = document.getElementById('medicineSalesTableBody');
+    
+    // Prepare data for chart (top 10 medicines)
+    const topMedicines = data.medicine_sales.slice(0, 10);
+    const labels = topMedicines.map(item => item.medicine_name);
+    const quantities = topMedicines.map(item => item.total_quantity);
+    const revenues = topMedicines.map(item => item.total_revenue);
+
+    // Destroy previous chart if exists
+    if (medicineSalesChart) {
+        medicineSalesChart.destroy();
+    }
+
+    // Create new chart
+    medicineSalesChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Quantity Sold',
+                data: quantities,
+                backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1,
+                yAxisID: 'y'
+            }, {
+                label: 'Revenue (₹)',
+                data: revenues,
+                backgroundColor: 'rgba(75, 192, 192, 0.7)',
+                borderColor: 'rgba(75, 192, 192, 1)',
+                borderWidth: 1,
+                yAxisID: 'y1',
+                type: 'line'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Top 10 Medicines by Sales'
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.dataset.label || '';
+                            if (label) {
+                                label += ': ';
+                            }
+                            if (context.datasetIndex === 0) {
+                                label += context.raw + ' units';
+                            } else {
+                                label += '₹' + context.raw.toFixed(2);
+                            }
+                            return label;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                    title: {
+                        display: true,
+                        text: 'Quantity Sold'
+                    }
+                },
+                y1: {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    title: {
+                        display: true,
+                        text: 'Revenue (₹)'
+                    },
+                    grid: {
+                        drawOnChartArea: false
+                    }
+                }
+            }
+        }
+    });
+
+    // Populate table
+    tableBody.innerHTML = '';
+    data.medicine_sales.forEach(item => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${item.medicine_name}</td>
+            <td>${item.total_quantity}</td>
+            <td>₹${item.total_revenue.toFixed(2)}</td>
+        `;
+        tableBody.appendChild(row);
+    });
+}
+
+    // Function to update order volume chart
+    function updateOrderVolumeChart(data) {
+        const ctx = document.getElementById('ordersChart').getContext('2d');
+        
+        // Prepare data
+        const labels = data.order_volume.map(item => item.distributor);
+        const orderCounts = data.order_volume.map(item => item.order_count);
+
+        // Destroy previous chart if exists
+        if (ordersChart) {
+            ordersChart.destroy();
+        }
+
+        ordersChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Number of Orders',
+                    data: orderCounts,
+                    backgroundColor: labels.map((_, i) => 
+                        `hsl(${(i * 360 / labels.length)}, 70%, 50%)`
+                    ),
+                    borderColor: labels.map((_, i) => 
+                        `hsl(${(i * 360 / labels.length)}, 70%, 30%)`
+                    ),
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Total Orders by Distributor'
+                    },
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        display: true,
+                        title: {
+                            display: true,
+                            text: 'Distributor'
+                        }
+                    },
+                    y: {
+                        display: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Orders'
+                        },
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+
+    // Add event listener for the reports section
+    document.addEventListener('DOMContentLoaded', function() {
+        // ... (existing code)
+        
+        // Add this to the section switching logic
+        function showSection(sectionId) {
+            // Hide all sections
+            Object.values(sections).forEach(section => {
+                if (section) section.style.display = 'none';
+            });
+            
+            // Show selected section
+            if (sections[sectionId]) {
+                sections[sectionId].style.display = 'block';
+                
+                // Load data when reports section is shown
+                if (sectionId === 'reports') {
+                    loadReportData();
+                }
+            }
+            
+            // ... (rest of existing code)
+        }
+
+        // Add refresh button event
+        document.getElementById('refreshReports')?.addEventListener('click', loadReportData);
+        
+        // Add export button event (placeholder)
+        document.getElementById('exportExcel')?.addEventListener('click', function() {
+            alert('Export to Excel functionality would be implemented here');
+        });
+    });
+    let medicineSalesChart;
+
+// Function to update medicine sales chart and table
+
+    </script>
+</body>
+</html>

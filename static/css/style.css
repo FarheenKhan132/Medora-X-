@@ -1,0 +1,221 @@
+
+        body {
+            
+    margin: 0;
+    padding: 0;
+}
+.container {
+            position: relative;
+            display: inline-block;
+            text-align: center;
+        }
+.image {
+            width: 2300px;
+            height: 1060px;
+        }
+.container img{
+            opacity: 1.0;
+        }
+
+        .text {
+            position: absolute;
+            top: 70%;
+            left: 22%;
+            transform: translate(-50%, -50%);
+            color: black;
+            font-size: 40px;
+            font-weight: bold;
+            padding-left: 10px;
+            border-radius: 5px;
+            width: 3000px;
+            height: 100px;
+        }
+        
+        
+        .button{
+            font-size: 50px;
+        }
+
+        .container-fluid a{
+      margin-left: 50px;
+      padding-left: 20px;
+      font-size: 38px;
+    }
+    .container-fluid h2{
+      font-size: 50px;
+      padding-left: 100px;
+    }
+    .container-fluid{
+        background-color: #99D9D9;
+
+    }
+    
+        .para{
+    display: grid;
+    grid-template-columns: 50% auto;
+    gap: 60px;
+    margin-top: 100px;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 30px;
+}
+.para .paraleft{
+    display: block;
+width: 100%;
+padding-left: 80px;
+}
+.para .paraleft img{
+    width: 800px;
+    height: 800px;
+    position:relative;
+    
+}
+.para .pararight{
+    display: block;
+    width: 100%;
+    padding-left: -100px;
+}
+.para .pararight .info h3{
+    font-size: 80px;
+    font-weight: 30px;
+    font-family: sans-serif;
+    margin-top: 30px;
+    line-height: 120px;
+}
+.para .pararight .info p{
+    font-size: 35px;
+    line-height: 60px;
+    margin-bottom: 40px;
+    font-family: sans-serif;
+    margin-bottom: 100px;
+}
+.infos{
+    margin-top: 60px;
+    margin-bottom: 40px;
+}
+.infos h3{
+    font-size: 60px;
+    font-weight: 30px;
+    font-family: sans-serif;
+    margin-bottom: 30px;
+}
+.infos ul{
+    font-size: 30px;
+    list-style: circle;
+}
+.infos li{
+    margin-bottom: 20px;
+}
+* {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f8f8;
+        }
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: -40px;
+            background: white;
+        }
+        .navbar ul {
+            list-style: none;
+            
+        }
+        .navbar ul li {display: inline-block;
+            margin: 10px;
+        }
+        .navbar ul li a {
+            text-decoration: none;
+            color: black;
+            font-weight: bold;
+            font-size: 35px;
+            margin-top: 10px;
+            padding: 50px;
+            margin-right: 30px;
+        }
+        .logo{
+            font-size: 70px;
+            padding-left: 80px;
+        }
+        .logo b{
+            color: #51b6b6;
+        }
+        
+        .heading{
+            text-align: center;
+            font-size: 4rem;
+            color: black;
+            padding: 10px;
+            margin: 2rem 0;
+            background-color: #99D9D9;
+            margin-top: 10px;
+
+        }
+        .heading span{
+            color: #51b6b6;
+        }
+        .category .box-container{
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(40rem,1fr));
+    gap: 40px;
+    padding: 20px;
+
+}
+.category h1{
+    font-size: 50px;
+    text-decoration: none;
+    font-family: sans-serif;
+    margin-bottom: 20px;
+    color: black;
+    padding-top: 10%;
+}
+.category .box-container .box{
+    text-align: center;
+    background: white;
+    border-radius: .5rem;
+    border: var(--border);
+    box-shadow: var(--box-shadow);
+    padding: 10rem;
+    margin-bottom: -100px;
+}
+.category .box-container .box:hover{
+    background-color:whitesmoke
+}
+.category .box-container .box img{
+    height: 20rem;
+    border: black;
+    border-radius: .5rem;
+    margin-top: 1rem;
+    margin-bottom: 40px;
+}
+.category .box-container .box a{
+    color: var(--black);
+    font-size: 40px;
+    text-decoration: none;
+    font-family: sans-serif;
+    margin-bottom: 10px;
+    color: black;
+}
+.category .box-container .box i{
+    font-size: 80px;
+}
+
+.category .box-container .box p{
+    font-size: 30px;
+}
+.category .box-container .box h2{
+    font-size: 32px;
+}
+.category h1{
+    position: relative;
+    text-align: center;
+    padding-top: 10%;
+    margin-bottom: 60px;
+
+}

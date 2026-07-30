@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedoraX - Login</title>
+    <link rel="stylesheet" href="../static/css/style.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <style>
+        :root {
+            --primary-color: #51b6b6;
+            --secondary-color: #99D9D9;
+            --black: #333;
+            --box-shadow: 0 .5rem 1rem rgba(0,0,0,.1);
+            --border: .1rem solid #999;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+        }
+        
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 50px;
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .logo {
+            font-size: 30px;
+            font-weight: bold;
+            color: var(--black);
+        }
+        
+        .logo b {
+            color: var(--primary-color);
+        }
+        
+        .navbar ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        .navbar ul li {
+            margin-left: 30px;
+        }
+        
+        .navbar ul li a {
+            text-decoration: none;
+            color: var(--black);
+            font-size: 18px;
+            transition: 0.3s;
+        }
+        
+        .navbar ul li a:hover {
+            color: var(--primary-color);
+        }
+        
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 300px;
+           background-image: url("../static/images/medo.png");
+           background-repeat: no-repeat;
+           background-size: cover;
+           justify-content: left;
+
+        }
+        
+        .login-box {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: var(--box-shadow);
+            width: 100%;
+            max-height: 900px;
+            max-width: 600px;
+            padding: 70px;
+            text-align: center;
+        }
+        
+        .login-box h1 {
+            font-size: 40px;
+            margin-bottom: 30px;
+            color: var(--black);
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 20px;
+            color: var(--black);
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: var(--border);
+            border-radius: 5px;
+            font-size: 20px;
+            transition: 0.3s;
+        }
+        
+        .input-group input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 30px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        
+        .login-btn:hover {
+            background-color: #3a8e8e;
+        }
+        
+        .login-footer {
+            margin-top: 20px;
+            font-size: 23px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+        }
+        
+        .login-footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        
+        .login-footer a:hover {
+            text-decoration: underline;
+        }
+        .role-selector {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .role-option {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin: 0 5px;
+            transition: 0.3s;
+        }
+        
+        .role-option.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .role-option input {
+            display: none;
+        }
+        .maincontainer .login-container{
+            background-color: #51b6b6;
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="login-container" >
+
+        <div class="login-box">
+            <h1>Sign In to MedoraX</h1>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+           
+            <form action="/login" method="POST">
+                <div class="role-selector">
+                    <label class="role-option active">
+                        <input type="radio" name="role" value="retailer" checked> Retailer
+                    </label>
+                    <label class="role-option">
+                        <input type="radio" name="role" value="distributor"> Distributor
+                    </label>
+                    <label class="role-option">
+                        <input type="radio" name="role" value="admin"> Admin
+                    </label>
+                </div>
+                <div class="input-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                    <a href="/forgot_password" style="color: #51b6b6;font-size: 20px; text-decoration: none;" >Forgot Password?</a>
+
+                </div>
+                
+                <button type="submit" class="login-btn">Login</button>
+            </form>
+            
+            <div class="login-footer">
+                Don't have an account? <a href="/register">Register here</a>
+            </div>
+        </div>
+    </div>
+   
+
+      
+    
+    <script>
+        // Role selection functionality
+        document.querySelectorAll('.role-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.role-option').forEach(opt => {
+                    opt.classList.remove('active');
+                });
+                this.classList.add('active');
+                this.querySelector('input').checked = true;
+            });
+        });
+    </script>
+</body>
+</html>

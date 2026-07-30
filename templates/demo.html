@@ -1,0 +1,2622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedoraX - Distributor Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .shelf-life-good { background-color: rgba(76, 175, 80, 0.1); }
+.shelf-life-warning { background-color: rgba(255, 152, 0, 0.1); }
+.shelf-life-expired { background-color: rgba(244, 67, 54, 0.1); }
+
+.status-badge.good { background-color: #e3f9e5; color: var(--success-color); }
+.status-badge.warning { background-color: #fff8e1; color: var(--warning-color); }
+.status-badge.expired { background-color: #ffebee; color: var(--danger-color); }
+
+        :root {
+            --primary-color: #51b6b6;
+            --secondary-color: #99D9D9;
+            --dark-color: #51b6b6;
+            --light-color: #f5f7fa;
+            --text-color: #333;
+            --border-color: #e0e0e0;
+            --success-color: #4CAF50;
+            --warning-color: #FF9800;
+            --danger-color: #F44336;
+        }
+        /* Add to your existing CSS */
+.medicine-image {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.medicine-image-large {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.image-upload-container {
+    border: 2px dashed var(--border-color);
+    padding: 20px;
+    text-align: center;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    cursor: pointer;
+}
+
+.image-upload-container:hover {
+    border-color: var(--primary-color);
+}
+
+/* Modal adjustments */
+.modal-content {
+    max-width: 800px;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -15px;
+}
+
+.col-md-6 {
+    flex: 0 0 50%;
+    max-width: 50%;
+    padding: 0 15px;
+}
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            font-size: 16px;
+        }
+        
+        .distributor-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .distributor-sidebar {
+            width: 430px;
+            background-color: var(--dark-color);
+            color: white;
+            padding: 20px 0;
+            position: fixed;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            min-height: 100vh;
+            display: flex;
+    flex-direction: column;
+        }
+        .distributor-sidebar.collapsed + .distributor-main .menu-toggle,
+        .distributor-sidebar.collapsed .menu-toggle {
+            left: 20px; /* Keep it at left edge when collapsed */
+        }
+        
+        /* When sidebar is expanded, move button with the sidebar */
+        .distributor-sidebar:not(.collapsed) .menu-toggle {
+            left: 380px; /* Position near the right edge of expanded sidebar */
+        }
+        
+        /* Add transition effect for smoother movement */
+        .distributor-sidebar, .distributor-main, .menu-toggle {
+            transition: all 0.3s ease;
+        }
+        
+        /* Make sure content doesn't get hidden under the collapsed sidebar */
+        .distributor-sidebar.collapsed {
+            width: 80px;
+            overflow: hidden;
+        }
+        
+        .distributor-sidebar.collapsed .distributor-logo span,.distributor-sidebar.collapsed .distributor-logo strong ,
+        .distributor-sidebar.collapsed .distributor-menu a span {
+            display: none;
+        }
+        
+        .distributor-main.expanded {
+            margin-left: 80px;
+        }
+        
+        
+        .distributor-logo {
+            padding: 0 20px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+
+        }
+        
+        .distributor-logo .logo {
+            font-size: 40px;
+            margin-bottom: 10px;
+
+        }
+        
+        .distributor-logo .logo b {
+            color: black;
+        }
+        
+        .distributor-logo span {
+            display: block;
+            font-size: 35px;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .distributor-menu {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+            overflow-y: auto;
+    flex-grow: 1;
+    margin-bottom: 20px;
+        }
+        
+        .distributor-menu li {
+            padding: 15px 25px; /* Increased padding */
+            border-left: 4px solid transparent; /* Increased border */
+            transition: all 0.3s;
+            font-size: 25px; /* Increased font size */
+        }
+        
+        .distributor-menu li:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .distributor-menu li.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .distributor-menu a {
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-size: 28px;
+        }
+        /* Add to the CSS section */
+.shelf-life-good {
+    background-color: rgba(76, 175, 80, 0.1);
+}
+
+.shelf-life-warning {
+    background-color: rgba(255, 152, 0, 0.1);
+}
+
+.shelf-life-expired {
+    background-color: rgba(244, 67, 54, 0.1);
+}
+
+.status-badge.good {
+    background-color: #e3f9e5;
+    color: var(--success-color);
+}
+
+.status-badge.warning {
+    background-color: #fff8e1;
+    color: var(--warning-color);
+}
+
+.status-badge.expired {
+    background-color: #ffebee;
+    color: var(--danger-color);
+}
+        .distributor-menu i {
+            margin-right: 15px; /* Increased margin */
+            width: 25px; /* Increased width */
+            text-align: center;
+            font-size: 25px; /* Increased icon size */
+        }
+        .distributor-main {
+            flex: 1;
+            margin-left: 450px; /* Increased margin to match sidebar */
+            padding: 30px; /* Increased padding */
+            transition: all 0.3s ease;
+        }
+        .distributor-main.expanded {
+            margin-left: 80px;
+        }
+        .distributor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px; /* Increased margin */
+            padding-bottom: 20px; /* Increased padding */
+            border-bottom: 2px solid var(--border-color); /* Increased border */
+        }
+        
+        
+        .distributor-header h1 {
+            font-size: 2rem; /* Increased font size */
+            color: var(--dark-color);
+            margin: 0;
+            font-size: 45px;
+
+        }
+        
+        .distributor-user {
+            display: flex;
+            align-items: center;
+        }
+        
+        .distributor-user span {
+            margin-right: 20px; /* Increased margin */
+            font-weight: 500;
+            font-size: 30px; /* Increased font size */
+        }
+        
+        .distributor-user img {
+            width: 50px; /* Increased size */
+            height: 50px; /* Increased size */
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .distributor-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); /* Increased min width */
+            gap: 25px; /* Increased gap */
+            margin-bottom: 40px; /* Increased margin */
+        }
+        
+        .distributor-card {
+            background: white;
+            border-radius: 10px; /* Increased radius */
+            padding: 25px; /* Increased padding */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); /* Enhanced shadow */
+            display: flex;
+            align-items: center;
+            transition: transform 0.3s;
+        }
+        
+        .distributor-card:hover {
+            transform: translateY(-8px); /* Increased hover effect */
+        }
+        
+        .card-icon {
+            width: 70px; /* Increased size */
+            height: 70px; /* Increased size */
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px; /* Increased margin */
+            color: white;
+            font-size: 1.8rem; /* Increased icon size */
+        }
+        
+        .card-info h3 {
+            font-size: 1.1rem; /* Increased font size */
+            color: #7f8c8d;
+            margin: 0 0 8px; /* Increased margin */
+        }
+        
+        .card-info p {
+            font-size: 1.8rem; /* Increased font size */
+            font-weight: bold;
+            margin: 0;
+            color: var(--dark-color);
+        }
+        
+        .distributor-section {
+            background: white;
+            border-radius: 10px; /* Increased radius */
+            padding: 25px; /* Increased padding */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); /* Enhanced shadow */
+            margin-bottom: 30px; /* Increased margin */
+        }
+        
+        .distributor-section h2 {
+            font-size: 1.5rem; /* Increased font size */
+            color: var(--dark-color);
+            margin-top: 0;
+            margin-bottom: 25px; /* Increased margin */
+        }
+        
+        /* Table Styles */
+        .distributor-table-container {
+            overflow-x: auto;
+        }
+        
+        .distributor-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px; /* Increased radius */
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); /* Enhanced shadow */
+        }
+        
+        .distributor-table th, .distributor-table td {
+            padding: 16px 20px; /* Increased padding */
+            text-align: left;
+            border-bottom: 2px solid var(--border-color); /* Increased border */
+            font-size: 1.05rem; /* Increased font size */
+        }
+        
+        .distributor-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--dark-color);
+            text-transform: uppercase;
+            font-size: 1.1rem; /* Increased font size */
+        }
+        
+        .distributor-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px; /* Increased padding */
+            border-radius: 6px; /* Increased radius */
+            font-size: 1rem; /* Increased font size */
+            font-weight: 500;
+        }
+        
+        .status-badge.active {
+            background-color: #e3f9e5;
+            color: var(--success-color);
+        }
+        
+        .status-badge.pending {
+            background-color: #fff8e1;
+            color: var(--warning-color);
+        }
+        
+        .status-badge.rejected {
+            background-color: #ffebee;
+            color: var(--danger-color);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 12px; /* Increased gap */
+        }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 100px auto;
+            padding: 30px;
+            border-radius: 8px;
+            width: 500px;
+            max-width: 90%;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .btn-action {
+            background: none;
+            border: none;
+            width: 40px; /* Increased size */
+            height: 40px; /* Increased size */
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.2rem; /* Increased icon size */
+        }
+        
+        .btn-action:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .view-btn {
+            color: var(--primary-color);
+        }
+        
+        .edit-btn {
+            color: var(--warning-color);
+        }
+        
+        .delete-btn {
+            color: var(--danger-color);
+        }
+        
+        .approve-btn {
+            background-color: var(--success-color);
+            color: white;
+            padding: 8px 16px; /* Increased padding */
+            border-radius: 6px; /* Increased radius */
+            font-size: 1rem; /* Increased font size */
+            border: none;
+            cursor: pointer;
+        }
+        
+        .process-btn {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 8px 16px; /* Increased padding */
+            border-radius: 6px; /* Increased radius */
+            font-size: 1rem; /* Increased font size */
+            border: none;
+            cursor: pointer;
+        }
+        
+        .distributor-pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px; /* Increased margin */
+            gap: 10px; /* Increased gap */
+        }
+        
+        .page-link {
+            padding: 10px 16px; /* Increased padding */
+            border: 2px solid var(--border-color); /* Increased border */
+            border-radius: 6px; /* Increased radius */
+            text-decoration: none;
+            color: var(--dark-color);
+            transition: all 0.3s;
+            font-size: 1.05rem; /* Increased font size */
+        }
+        
+        .page-link:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .page-link.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px; /* Increased margin */
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 10px; /* Increased margin */
+            font-weight: 500;
+            font-size: 1.1rem; /* Increased font size */
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px; /* Increased padding */
+            border: 2px solid var(--border-color); /* Increased border */
+            border-radius: 6px; /* Increased radius */
+            font-size: 1.05rem; /* Increased font size */
+        }
+        
+        .btn {
+            padding: 12px 24px; /* Increased padding */
+            border-radius: 6px; /* Increased radius */
+            font-size: 1.1rem; /* Increased font size */
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+        }
+        
+        .btn-primary:hover {
+            background-color: #3a9a9a;
+        }
+        
+        /* Invoice Customization */
+        .invoice-preview {
+            background: white;
+            padding: 25px; /* Increased padding */
+            border: 2px solid var(--border-color); /* Increased border */
+            border-radius: 10px; /* Increased radius */
+            margin-top: 30px; /* Increased margin */
+        }
+        
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px; /* Increased margin */
+            padding-bottom: 15px; /* Increased padding */
+            border-bottom: 2px solid var(--border-color); /* Increased border */
+        }
+        
+        .invoice-items {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0; /* Increased margin */
+        }
+        
+        .invoice-items th {
+            background-color: #f8f9fa;
+            padding: 15px; /* Increased padding */
+            text-align: left;
+            font-size: 1.1rem; /* Increased font size */
+        }
+        
+        .invoice-items td {
+            padding: 15px; /* Increased padding */
+            border-bottom: 2px solid var(--border-color); /* Increased border */
+            font-size: 1.05rem; /* Increased font size */
+        }
+        
+        .invoice-totals {
+            margin-top: 30px; /* Increased margin */
+            text-align: right;
+            font-size: 1.1rem; /* Increased font size */
+        }
+        .menu-toggle {
+            position: fixed; /* Change to fixed to keep it visible when scrolling */
+            top: 20px;
+            left: 20px; /* Position at the left instead of right */
+            background-color: var(--dark-color);
+            border: none;
+            color: white;
+            font-size: 24px; /* Larger font size */
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            z-index: 1001;
+            transition: all 0.3s ease;
+        } 
+
+/* For the collapsed state */
+
+
+/* Hide the toggle button on desktop when not collapsed */
+@media (max-width: 992px) {
+            .distributor-sidebar {
+                width: 90px; /* Increased width */
+                overflow: hidden;
+            }
+            
+            .distributor-logo span,
+            .distributor-menu li a span {
+                display: none;
+            }
+            
+            .distributor-menu li {
+                text-align: center;
+                padding: 20px 10px; /* Increased padding */
+            }
+            
+            .distributor-menu i {
+                margin-right: 0;
+                font-size: 24px; /* Increased font size */
+            }
+            
+            .distributor-main {
+                margin-left: 90px; /* Increased margin */
+            }
+        }
+        
+        /* Responsive Styles */
+        
+        
+        @media (max-width: 992px) {
+            .distributor-cards {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .distributor-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .distributor-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .distributor-user {
+                margin-top: 15px;
+            }
+        }
+        
+    </style>
+</head>
+<body>
+    <div class="distributor-container">
+        <!-- Sidebar Navigation -->
+        <div class="distributor-sidebar">
+            <div class="distributor-logo">
+                <button class="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="logo"><strong>Medora<b>X</b></strong></div>
+                <span>Distributor Panel</span>
+            </div>
+            <ul class="distributor-menu">
+                <li class="active"><a href="#dashboard"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
+                <li><a href="#medicines"><i class="fas fa-pills"></i> <span>Manage Medicines</span></a></li>
+                <li><a href="#retailers"><i class="fas fa-store"></i> <span>Manage Retailers</span></a></li>
+                <li><a href="#orders"><i class="fas fa-clipboard-list"></i> <span>Process Orders</span></a></li>
+                
+                <li><a href="#history"><i class="fas fa-history"></i> <span>Order History</span></a></li>
+                <li><a href="#reports"><i class="fas fa-chart-bar"></i> <span>Reports</span></a></li>
+                <li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="distributor-main">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="dashboard-section">
+                <div class="distributor-header">
+                    <h1>Distributor Dashboard</h1>
+                    <div class="distributor-user dropdown">
+                        <span>Welcome,{{ session['name'] }}</span>
+                        <i class="fa-solid fa-circle-user" id="userDropdown" data-bs-toggle="dropdown" style="font-size: 35px; color: #99D9D9; cursor: pointer;"></i>
+
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <li><span class="dropdown-item-text">{{ session['name'] }}</span></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="/logout">Logout</a></li>
+                        </ul>
+                    </div>
+                    
+                </div>
+
+                <div class="distributor-cards">
+                    <div class="distributor-card">
+                        <div class="card-icon" style="background-color: var(--primary-color);">
+                            <i class="fas fa-pills"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Total Medicines</h3>
+                            <p>{{ total_medicines }}</p>
+
+                        </div>
+                    </div>
+
+                    <div class="distributor-card">
+                        <div class="card-icon" style="background-color: var(--success-color);">
+                            <i class="fas fa-store"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Retailers</h3>
+                            <p>{{ total_retailers }}</p>
+
+                        </div>
+                    </div>
+
+                    <div class="distributor-card">
+                        <div class="card-icon" style="background-color: var(--info-color);">
+                            <i class="fas fa-clipboard-list"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Pending Orders</h3>
+                            <p>{{ total_pendingOrders }}</p>
+
+                        </div>
+                    </div>
+
+                    <div class="distributor-card">
+                        <div class="card-icon" style="background-color: var(--warning-color);">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Low Stock Items</h3>
+                            <p>{{ total_LowStockitems }}</p>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="distributor-section">
+                    <h2>Recent Orders</h2>
+                    <div class="distributor-table-container">
+                        <table class="distributor-table">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Retailer</th>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if orders %}
+                                    {% for order in orders %}
+                                    <tr>
+                                        <td>{{ order.order_id }}</td>
+                                        <td>{{ order.retailer.business_name }}</td>
+                                        <td>{{ order.order_date.strftime('%Y-%m-%d') }}</td>
+                                        <td>₹{{ "%.2f"|format(order.total_amount) }}</td>
+                                        <td>
+                                            <span class="status-badge {{ order.status|lower }}">
+                                                {{ order.status }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn-action view-btn" onclick="viewOrderDetails('{{ order.order_id }}')">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                {% if order.status == 'Pending' %}
+                                                <button class="btn-action edit-btn" onclick="processOrder('{{ order.order_id }}')">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="6" style="text-align: center;">No recent orders found</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="distributor-section">
+    <h2>Low Stock Medicines</h2>
+    <div class="distributor-table-container">
+        <table class="distributor-table">
+            <thead>
+                <tr>
+                    <th>Medicine ID</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Current Stock</th>
+                    <th>Threshold</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if low_stock_medicines %}
+                    {% for medicine in low_stock_medicines %}
+                    <tr>
+                        <td>{{ medicine.medicine_id }}</td>
+                        <td>{{ medicine.name }}</td>
+                        <td>{{ medicine.category }}</td>
+                        <td>{{ medicine.stock_quantity }}</td>
+                        <td>10</td> <!-- hardcoded threshold -->
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action view-btn" onclick="viewMedicine('{{ medicine.medicine_id }}')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-action edit-btn" onclick="showMedicineModal('{{ medicine.medicine_id }}')">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align: center;">No low stock medicines found</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+            </section>
+  <!-- Add this section after the Low Stock Medicines section -->
+
+            <!-- Manage Medicines Section -->
+            <section id="medicines" class="medicines-section" style="display: none;">
+                <div class="distributor-header">
+                    <h1>Manage Medicines</h1>
+                    <button class="btn btn-primary" id="addMedicineBtn">Add New Medicine</button>
+                </div>
+
+                <div class="distributor-actions">
+                    <input type="text" id="medicineSearch" placeholder="Search medicines..." class="form-control">
+                </div>
+
+                <div class="distributor-section">
+                    <div class="distributor-table-container">
+                        <!-- Replace the existing medicine table with this -->
+                        <!-- In your medicines section, update the table to include proper form actions -->
+<table class="distributor-table">
+    <thead>
+        <tr>
+            <th>Image</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Batch No.</th>
+            <th>Expiry Date</th>
+            <th>Price</th>
+            <th>Stock</th>
+             <th>Days Left</th> <!-- NEW -->
+        <th>Shelf Life</th> 
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for medicine in medicines %}
+        <tr class="shelf-life-{{ medicine.shelf_life_status|lower }}">
+    <td>
+        {% if medicine.image_path %}
+        <img src="{{ url_for('serve_medicine_image', filename=medicine.image_path) }}" class="medicine-image">
+        {% else %}
+        <img src="/static/images/med-placeholder.jpg" class="medicine-image">
+        {% endif %}
+    </td>
+    <td>{{ medicine.name }}</td>
+    <td>{{ medicine.category }}</td>
+    <td>{{ medicine.batch_no }}</td>
+    <td>{{ medicine.expiry_date.strftime('%Y-%m-%d') }}</td>
+    <td>${{ "%.2f"|format(medicine.price) }}</td>
+    <td>{{ medicine.stock_quantity }}</td>
+    <td>{{ medicine.days_remaining }}</td> <!-- NEW -->
+    <td>
+        <span class="status-badge {{ medicine.shelf_life_status|lower }}">
+            {{ medicine.shelf_life_status }}
+        </span>
+    </td>
+    <td>
+        <div class="action-buttons">
+            <button class="btn-action view-btn" onclick="viewMedicine('{{ medicine.medicine_id }}')">
+                <i class="fas fa-eye"></i>
+            </button>
+            <button class="btn-action edit-btn" onclick="showMedicineModal('{{ medicine.medicine_id }}')">
+                <i class="fas fa-edit"></i>
+            </button>
+            <button class="btn-action delete-btn" onclick="deleteMedicine('{{ medicine.medicine_id }}')">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+    </td>
+</tr>
+
+        {% else %}
+        <tr>
+            <td colspan="8" style="text-align: center;">No medicines found</td>
+        </tr>
+        {% endfor %}
+
+    </tbody>
+</table>
+                    </div>
+                </div>
+
+                <div class="distributor-pagination">
+                    <a href="#" class="page-link disabled">Previous</a>
+                    <a href="#" class="page-link active">1</a>
+                    <a href="#" class="page-link">2</a>
+                    <a href="#" class="page-link">3</a>
+                    <a href="#" class="page-link">Next</a>
+                </div>
+                <div class="distributor-cards" style="margin-top: 30px;">
+                        <div class="distributor-card">
+                            <div class="card-icon" style="background-color: var(--success-color);">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="card-info">
+                                <h3>Good Shelf Life</h3>
+                                <p>{{ good_items|length }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="distributor-card">
+                            <div class="card-icon" style="background-color: var(--warning-color);">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="card-info">
+                                <h3>Expiring Soon</h3>
+                                <p>{{ warning_items|length }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="distributor-card">
+                            <div class="card-icon" style="background-color: var(--danger-color);">
+                                <i class="fas fa-times-circle"></i>
+                            </div>
+                            <div class="card-info">
+                                <h3>Expired</h3>
+                                <p>{{ expired_items|length }}</p>
+                            </div>
+                        </div>
+                    </div>
+            </section>
+            <section id="reports" class="reports-section" style="display: none;">
+    <div class="distributor-header">
+        <h1>Reports & Analytics</h1>
+        <div class="distributor-actions">
+            <button class="btn btn-primary" id="refreshReports">
+                <i class="fas fa-sync-alt"></i> Refresh Data
+            </button>
+            <button class="btn btn-primary" id="exportExcel">
+                <i class="fas fa-file-excel"></i> Export to Excel
+            </button>
+            <button class="btn btn-primary" id="exportPDF">
+                <i class="fas fa-file-pdf"></i> Export to PDF
+            </button>
+        </div>
+    </div>
+
+    <div class="distributor-section">
+        <h2>Sales Overview (Last 30 Days)</h2>
+        <div class="chart-container" style="position: relative; height:400px; width:100%">
+            <canvas id="salesChart"></canvas>
+        </div>
+    </div>
+
+    <div class="distributor-section">
+        <h2>Top Selling Medicines</h2>
+        <div class="chart-container" style="position: relative; height:400px; width:100%">
+            <canvas id="topMedicinesChart"></canvas>
+        </div>
+    </div>
+
+    <div class="distributor-section">
+        <h2>Retailer Order Volume</h2>
+        <div class="chart-container" style="position: relative; height:400px; width:100%">
+            <canvas id="retailerChart"></canvas>
+        </div>
+    </div>
+</section>
+            <!-- Manage Retailers Section -->
+            <section id="retailers" class="retailers-section" style="display: none;">
+                <div class="distributor-header">
+                    <h1>Manage Retailers</h1>
+                    <div class="distributor-filter">
+                        <select id="retailerFilter" class="form-control">
+                            <option value="all">All Retailers</option>
+                            <option value="active">Active Only</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="distributor-section">
+                    <div class="distributor-table-container">
+                        <table class="distributor-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Store Name</th>
+                                    <th>Owner</th>
+                                    <th>Contact</th>
+                                    <th>Location</th>
+                                    <th>License no</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+    {% for retailer in all_retailers %}
+    <tr data-status="{{ retailer.approval_status|lower }}">
+        <td>{{ retailer.retailer_id }}</td>
+        <td>{{ retailer.business_name }}</td>
+        <td>{{ retailer.username }}</td>
+        <td>{{ retailer.phone }}<br>{{ retailer.email }}</td>
+        <td>{{ retailer.address }}</td>
+        <td>{{ retailer.business_license_number }}</td>
+        <td>
+            {% if retailer.approval_status == 'Pending' %}
+            <form method="POST" action="{{ url_for('approve_retailer', retailer_id=retailer.retailer_id) }}" style="display: inline;">
+                <button type="submit" class="btn btn-success">Approve</button>
+            </form>
+            <form method="POST" action="{{ url_for('reject_retailer', retailer_id=retailer.retailer_id) }}" style="display: inline;">
+                <button type="submit" class="btn btn-danger">Reject</button>
+            </form>
+            {% else %}
+            <span class="status-badge {{ retailer.approval_status|lower }}">
+                {{ retailer.approval_status }}
+            </span>
+            {% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="7" style="text-align: center;">No retailers found</td>
+    </tr>
+    {% endfor %}
+</tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="distributor-pagination">
+                    <a href="#" class="page-link disabled">Previous</a>
+                    <a href="#" class="page-link active">1</a>
+                    <a href="#" class="page-link">2</a>
+                    <a href="#" class="page-link">Next</a>
+                </div>
+            </section>
+            <section id="inventory" style="display: none;">
+                <div class="distributor-section">
+                    <h2>Inventory Shelf Life Tracker</h2>
+                    <div class="distributor-table-container">
+                        <table class="distributor-table">
+                            <thead>
+    <tr>
+        <th>Medicine</th>
+        <th>Batch No.</th>
+        <th>Expiry Date</th>
+        <th>Quantity</th>
+        <th>Days Remaining</th>
+        <th>Status</th>
+    </tr>
+</thead>
+<tbody>
+    {% for item in inventory %}
+    <tr class="shelf-life-{{ item.shelf_life_status|lower }}">
+        <td>{{ item.medicine.name }}</td>
+        <td>{{ item.batch_number }}</td>
+        <td>{{ item.expiry_date.strftime('%Y-%m-%d') }}</td>
+        <td>{{ item.quantity }}</td>
+        <td>{{ (item.expiry_date - today).days }}</td>
+        <td>
+            <span class="status-badge {{ item.shelf_life_status|lower }}">
+                {{ item.shelf_life_status }}
+            </span>
+        </td>
+    </tr>
+    {% endfor %}
+</tbody>
+                        </table>
+                    </div>
+                   
+                    <div class="distributor-cards" style="margin-top: 30px;">
+                        <div class="distributor-card">
+                            <div class="card-icon" style="background-color: var(--success-color);">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="card-info">
+                                <h3>Good Shelf Life</h3>
+                                <p>{{ good_items|length }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="distributor-card">
+                            <div class="card-icon" style="background-color: var(--warning-color);">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="card-info">
+                                <h3>Expiring Soon</h3>
+                                <p>{{ warning_items|length }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="distributor-card">
+                            <div class="card-icon" style="background-color: var(--danger-color);">
+                                <i class="fas fa-times-circle"></i>
+                            </div>
+                            <div class="card-info">
+                                <h3>Expired</h3>
+                                <p>{{ expired_items|length }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>  
+                    </section>
+                     <section id="history" class="history-section" style="display: none;">
+    <div class="distributor-header">
+        <h1>Order History</h1>
+        <div class="distributor-filter">
+            <select id="historyFilter" class="form-control" onchange="filterOrders(this.value)">
+                <option value="all">All Orders</option>
+                <option value="last30">Last 30 Days</option>
+                <option value="last90">Last 90 Days</option>
+                <option value="pending">Pending</option>
+                <option value="processed">Processed</option>
+                <option value="shipped">Shipped</option>
+                <option value="delivered">Delivered</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="distributor-section">
+        <div class="distributor-table-container">
+            <table class="distributor-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Date</th>
+                        <th>Retailer</th>
+                        <th>Items</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if orders %}
+                        {% for order in orders %}
+                        <tr data-status="{{ order.status|lower|replace(' ', '_') }}" 
+                            data-date="{{ order.order_date.strftime('%Y-%m-%d') }}">
+                            <td>{{ order.order_id }}</td>
+                            <td>{{ order.order_date.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ order.retailer.business_name }}</td>
+                            <td>
+                                <ul>
+                                    {% for item in order.items %}
+                                    <li>{{ item.medicine.name }} ({{ item.quantity }})</li>
+                                    {% endfor %}
+                                </ul>
+                            </td>
+                            <td>₹{{ "%.2f"|format(order.total_amount) }}</td>
+                            <td>
+                                <span class="status-badge {{ order.status|lower|replace(' ', '_') }}">
+                                    {{ order.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-action view-btn" onclick="viewOrderDetails('{{ order.order_id }}')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" style="text-align: center;">No order history found</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="distributor-pagination">
+        <a href="#" class="page-link disabled">Previous</a>
+        <a href="#" class="page-link active">1</a>
+        <a href="#" class="page-link">2</a>
+        <a href="#" class="page-link">3</a>
+        <a href="#" class="page-link">Next</a>
+    </div>
+</section>
+            <!-- Process Orders Section -->
+            <section id="orders" class="orders-section" style="display: none;">
+                <div class="distributor-header">
+                    <h1>Process Orders</h1>
+                    <div class="distributor-filter">
+                        <select id="orderFilter" class="form-control">
+                            <option value="pending">Pending Orders</option>
+                            <option value="processed">Processed Orders</option>
+                            <option value="awaiting_payment">Awaiting Payment</option>
+                            <option value="shipped">Shipped Orders</option>
+                            <option value="all">All Orders</option>
+                        </select>
+                    </div>
+                </div>
+            
+                <div class="distributor-section">
+                    <div class="distributor-table-container">
+                        <table class="distributor-table">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Retailer</th>
+                                    <th>Date</th>
+                                    <th>Items</th>
+                                    <th>Total Amount</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                <tr data-status="{{ order.status|lower|replace(' ', '_') }}">
+                                    <td>{{ order.order_id }}</td>
+                                    <td>{{ order.retailer.business_name }}</td>
+                                    <td>{{ order.order_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>
+                                        <ul>
+                                            {% for item in order.items %}
+                                            <li>{{ item.medicine.name }} ({{ item.quantity }})</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </td>
+                                    <td>₹{{ "%.2f"|format(order.total_amount) }}</td>
+                                    <td>
+                                        <span class="status-badge {{ order.status|lower|replace(' ', '_') }}">
+                                            {{ order.status }}
+                                        </span>
+                                        {% if order.payment %}
+                                        <br>
+                                        <small>Payment: {{ order.payment.status }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            {% if order.status == 'Pending' %}
+                                            <button class="btn-action edit-btn" data-order-id="{{ order.order_id }}" onclick="processOrder(this)">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                            {% elif order.status == 'Processed' %}
+                                            <button class="btn btn-success" disabled>
+                                                Waiting for Payment
+                                            </button>
+                                            {% elif order.status == 'Payment Received' %}
+                                            <button class="btn btn-primary ship-btn" data-order-id="{{ order.order_id }}" onclick="shipOrder(this)">
+                                                Mark as Shipped
+                                            </button>
+                                            {% elif order.status == 'Shipped' %}
+                                            <button class="btn btn-success" disabled>
+                                                In Transit
+                                            </button>
+                                            {% endif %}
+                                            <button class="btn-action view-btn" data-order-id="{{ order.order_id }}" onclick="viewOrderDetails(this)">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="7" style="text-align: center;">No orders found</td>
+                                </tr>
+                                {% endfor %}
+                                {% for invoice in pending_invoices %}
+<tr>
+ 
+  {% if invoice.payment_proof %}
+    <a href="{{ url_for('static', filename=invoice.payment_proof.split('static/')[1]) }}" target="_blank">View Proof</a>
+{% else %}
+   
+{% endif %}
+
+  
+</tr>
+{% endfor %}
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <section id="payments" class="payments-section" style="display: none;">
+                    <div class="distributor-header">
+                        <h1>Payment Approvals</h1>
+                    </div>
+                
+                    <div class="distributor-section">
+                        <div class="distributor-table-container">
+                            <table class="distributor-table">
+                                <thead>
+                                    <tr>
+                                        <th>Payment ID</th>
+                                        <th>Order ID</th>
+                                        <th>Retailer</th>
+                                        <th>Amount</th>
+                                        <th>Payment Method</th>
+                                        <th>Date</th>
+                                        <th>Proof</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if pending_payments %}
+                                        {% for payment in pending_payments %}
+                                        <tr>
+                                            <td>{{ payment.payment_id }}</td>
+                                            <td>{{ payment.order_id }}</td>
+                                            <td>{{ payment.retailer.business_name }}</td>
+                                            <td>₹{{ "%.2f"|format(payment.amount) }}</td>
+                                            <td>{{ payment.payment_method }}</td>
+                                            <td>{{ payment.submitted_at.strftime('%Y-%m-%d') }}</td>
+                                            <td>
+                                                <button class="btn-action view-btn" onclick="viewPaymentProof('{{ payment.payment_id }}')">
+                                                    <i class="fas fa-eye"></i> View
+                                                </button>
+                                            </td>
+                                            <td>
+                                                <div class="action-buttons">
+                                                    <button class="btn btn-success" onclick="verifyPayment('{{ payment.payment_id }}', 'approve')">
+                                                        Approve
+                                                    </button>
+                                                    <button class="btn btn-danger" onclick="verifyPayment('{{ payment.payment_id }}', 'reject')">
+                                                        Reject
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="8" style="text-align: center;">No pending payments to approve</td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+                </section>
+               
+            <!-- Custom Invoices Section -->
+           <!-- Replace the existing invoices section with this -->
+<section id="invoices" class="invoices-section" style="display: none;">
+    <div class="distributor-header">
+        <h1>Custom Invoices</h1>
+        <button class="btn btn-primary" id="previewInvoiceBtn">Preview Invoice</button>
+    </div>
+
+    <div class="distributor-section">
+        <form id="invoiceCustomizationForm">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="companyName">Company Name</label>
+                        <input type="text" id="companyName" class="form-control" value="MedoraX">
+                    </div>
+                    <div class="form-group">
+                        <label for="companyTagline">Tagline</label>
+                        <input type="text" id="companyTagline" class="form-control" value="Pharma Distribution">
+                    </div>
+                    <div class="form-group">
+                        <label for="companyAddress">Address</label>
+                        <textarea id="companyAddress" class="form-control" rows="3">123 Pharma Street, Medical City, MC 12345</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="companyPhone">Phone</label>
+                        <input type="text" id="companyPhone" class="form-control" value="+1 (555) 123-4567">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="invoiceLogo">Company Logo</label>
+                        <div class="image-upload-container" id="logoUploadCon6tainer">
+                            <i class="fas fa-cloud-upload-alt" style="font-size: 24px;"></i>
+                            <p>Click to upload logo</p>
+                            <img id="logoPreview" src="#" alt="Logo Preview" style="display: none; max-width: 150px; max-height: 150px;">
+                            <input type="file" id="invoiceLogo" accept="image/*" style="display: none;">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="invoiceColor">Invoice Color</label>
+                        <input type="color" id="invoiceColor" class="form-control" value="#51b6b6">
+                    </div>
+                    <div class="form-group">
+                        <label for="taxRate">Tax Rate (%)</label>
+                        <input type="number" id="taxRate" class="form-control" value="12" min="0" max="100" step="0.01">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="invoiceFooter">Footer Text</label>
+                <textarea id="invoiceFooter" class="form-control" rows="3">Thank you for your business! This is a computer generated invoice and does not require a signature.</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="invoiceNotes">Default Notes</label>
+                <textarea id="invoiceNotes" class="form-control" rows="3">Payment due within 15 days. Late payments may incur additional fees.</textarea>
+            </div>
+            
+            <button type="button" id="saveTemplateBtn" class="btn btn-primary">Save Template</button>
+        </form>
+
+        <div class="invoice-preview" id="invoicePreviewContainer" style="margin-top: 30px;">
+            <!-- Preview will be loaded here -->
+            <iframe id="invoicePreview" style="width: 100%; height: 800px; border: none;"></iframe>
+        </div>
+    </div>
+</section>
+           
+
+        
+    
+
+    <!-- Logout Modal -->
+  <div id="logoutModal" class="modal-overlay">
+        <div class="modal-content">
+            <h2>Confirm Logout</h2>
+            <p>Are you sure you want to logout from the distributor panel?</p>
+            <div class="modal-actions">
+                <button id="cancelLogout" class="btn btn-secondary">Cancel</button>
+                <button id="confirmLogout" class="btn btn-danger">Logout</button>
+            </div>
+        </div  >
+    </div>
+    
+    <div id="inventoryModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2 id="inventoryModalTitle">Add Inventory Item</h2>
+                <button class="btn-action close-btn">&times;</button>
+            </div>
+            <form id="inventoryForm" method="POST" action="/save_inventory">
+                <input type="hidden" id="inventoryId" name="inventory_id">
+                <div class="form-group">
+                    <label for="inventoryMedicine">Medicine*</label>
+                    <select id="inventoryMedicine" name="medicine_id" class="form-control" required>
+                        <option value="">Select Medicine</option>
+                        {% for medicine in medicines %}
+                        <option value="{{ medicine.medicine_id }}">{{ medicine.name }} ({{ medicine.batch_no }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="inventoryBatch">Batch Number*</label>
+                    <input type="text" id="inventoryBatch" name="batch_number" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="inventoryExpiry">Expiry Date*</label>
+                    <input type="date" id="inventoryExpiry" name="expiry_date" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="inventoryQuantity">Quantity*</label>
+                    <input type="number" id="inventoryQuantity" name="quantity" class="form-control" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="inventoryThreshold">Low Stock Threshold</label>
+                    <input type="number" id="inventoryThreshold" name="threshold" class="form-control" min="1" value="10">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary close-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Inventory</button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+    <!-- Add this modal near the logout modal at the bottom of the file -->
+<!-- Replace your existing medicine modal with this -->
+    <div id="medicineModal" class="modal-overlay">
+    <div class="modal-content" style="max-width: 700px;">
+        <div class="modal-header">
+            <h2 id="medicineModalTitle">Add New Medicine</h2>
+            <button class="btn-action close-btn">&times;</button>
+        </div>
+        <form id="medicineForm"  method="POST" enctype="multipart/form-data">
+            <input type="hidden" id="medicineId" name="medicine_id">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="medicineName">Medicine Name*</label>
+                        <input type="text" id="medicineName" name="name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="medicineCategory">Category*</label>
+                        <input list="categoryOptions" id="medicineCategory" name="category" class="form-control" required>
+                        <datalist id="categoryOptions">
+                            <option value="Analgesics">
+                            <option value="Antibiotics">
+                            <option value="Antidepressants">
+                            <option value="Antihistamines">
+                            <option value="Vitamins">
+                            <option value="Other">
+                        </datalist>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="medicineBatch">Batch Number*</label>
+                        <input type="text" id="medicineBatch" name="batch_no" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="medicineExpiry">Expiry Date*</label>
+                        <input type="date" id="medicineExpiry" name="expiry_date" class="form-control" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="medicinePrice">Price (per unit)*</label>
+                        <input type="number" id="medicinePrice" name="price" class="form-control" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="medicineStock">Initial Stock*</label>
+                        <input type="number" id="medicineStock" name="stock_quantity" class="form-control" min="0" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="medicineDescription">Description</label>
+                        <textarea id="medicineDescription" name="description" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="medicineImage">Medicine Image</label>
+                <input type="file" id="medicineImage" name="image" class="form-control" accept="image/*">
+                <small class="text-muted">Recommended size: 500x500 pixels</small>
+                <div id="imagePreview" style="margin-top: 10px; display: none;">
+                    <img id="previewImage" src="#" alt="Preview" style="max-width: 150px; max-height: 150px;">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary close-btn">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Medicine</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+<!-- Add this modal near the other modals at the bottom of the file -->
+<div id="paymentProofModal" class="modal-overlay">
+    <div class="modal-content" style="max-width: 800px;">
+        <div class="modal-header">
+            <h2>Payment Proof</h2>
+            <button class="btn-action close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <img id="paymentProofImage" src="" alt="Payment Proof" style="max-width: 100%;">
+        </div>
+    </div>
+</div>
+  
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.19.3/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Add these functions to your existing JavaScript
+
+// Medicine image preview
+document.getElementById('medicineImage').addEventListener('change', function(e) {
+    const preview = document.getElementById('previewImage');
+    const previewContainer = document.getElementById('imagePreview');
+    
+    if (this.files && this.files[0]) {
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            previewContainer.style.display = 'block';
+        }
+        
+        reader.readAsDataURL(this.files[0]);
+    } else {
+        preview.src = '#';
+        previewContainer.style.display = 'none';
+    }
+});
+
+// Show medicine modal
+function showMedicineModal(medicineId = null) {
+    
+    const modal = document.getElementById('medicineModal');
+    const form = document.getElementById('medicineForm');
+    const title = document.getElementById('medicineModalTitle');
+    const btn = document.getElementById("addMedicineBtn");
+
+    form.reset();
+    document.getElementById('imagePreview').style.display = 'none';
+
+    if (medicineId) {
+        title.textContent = 'Edit Medicine';
+        form.action = `/update_medicine/${medicineId}`;
+        fetch(`/get_medicine/${medicineId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const m = data.medicine;
+                    document.getElementById('medicineId').value = m.id;
+                    document.getElementById('medicineName').value = m.name;
+                    document.getElementById('medicineCategory').value = m.category;
+                    document.getElementById('medicineBatch').value = m.batch_number;
+                    document.getElementById('medicineExpiry').value = m.expiry_date;
+                    document.getElementById('medicinePrice').value = m.price;
+                    document.getElementById('medicineStock').value = m.stock;
+                    document.getElementById('medicineDescription').value = m.description;
+
+                    if (m.image_url) {
+                        document.getElementById('previewImage').src = m.image_url;
+                        document.getElementById('imagePreview').style.display = 'block';
+                    }
+                }
+            });
+    } else {
+        title.textContent = 'Add New Medicine';
+        form.action = '/add_medicine';
+        document.getElementById('medicineId').value = '';
+    }
+
+    modal.style.display = 'block';
+}
+
+// Close modal
+document.querySelectorAll('.close-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.getElementById('medicineModal').style.display = 'none';
+    });
+});
+
+// Handle form submission
+// Medicine image preview
+
+
+// Show medicine modal
+
+// Close modal
+
+// Add medicine button click handler
+
+// Update the add medicine button click handler
+// Add medicine button click handler
+
+document.getElementById('medicineImage').addEventListener('change', function(e) {
+    const preview = document.getElementById('previewImage');
+    const previewContainer = document.getElementById('imagePreview');
+    
+    if (this.files && this.files[0]) {
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            previewContainer.style.display = 'block';
+        }
+        
+        reader.readAsDataURL(this.files[0]);
+    } else {
+        preview.src = '#';
+        previewContainer.style.display = 'none';
+    }
+});
+
+// Show medicine modal
+function showMedicineModal(medicineId = null) {
+    const modal = document.getElementById('medicineModal');
+    const form = document.getElementById('medicineForm');
+    const title = document.getElementById('medicineModalTitle');
+
+    form.reset();
+    document.getElementById('imagePreview').style.display = 'none';
+
+    if (medicineId) {
+        // Edit mode
+        title.textContent = 'Edit Medicine';
+        form.action = `/update_medicine/${medicineId}`;  // ← This sets update route
+
+        fetch(`/get_medicine/${medicineId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const m = data.medicine;
+                    document.getElementById('medicineId').value = m.id;
+                    document.getElementById('medicineName').value = m.name;
+                    document.getElementById('medicineCategory').value = m.category;
+                    document.getElementById('medicineBatch').value = m.batch_number;
+                    document.getElementById('medicineExpiry').value = m.expiry_date;
+                    document.getElementById('medicinePrice').value = m.price;
+                    document.getElementById('medicineStock').value = m.stock;
+                    document.getElementById('medicineDescription').value = m.description;
+
+                    if (m.image_url) {
+                        document.getElementById('previewImage').src = m.image_url;
+                        document.getElementById('imagePreview').style.display = 'block';
+                    }
+                }
+            });
+    } else {
+        // Add mode
+        title.textContent = 'Add New Medicine';
+        form.action = '/add_medicine';  // ← This sets create route
+        document.getElementById('medicineId').value = '';
+    }
+
+    modal.style.display = 'block';
+}
+function showMedicineModal() {
+    const modal = document.getElementById("medicineModal");
+    if (modal) {
+      modal.style.display = "block";
+    } else {
+      console.error("❌ Modal with ID 'medicineModal' not found in DOM.");
+    }
+  }
+// Update the add medicine button click handler
+document.getElementById('addMedicineBtn').addEventListener('click', function() {
+    showMedicineModal();
+});
+
+
+// Handle form submission success
+// Handle form submission
+document.getElementById('medicineForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    fetch(this.action, {
+        method: this.method,
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        credentials: 'same-origin'
+    })
+    .then(response => {
+        if (response.redirected) {
+            window.location.href = response.url;
+        } else {
+            return response.json();
+        }
+    })
+    .then(data => {
+        if (data && data.success) {
+            window.location.reload();
+        } else if (data) {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error saving medicine');
+        window.location.reload();
+    });
+});
+// Delete medicine function
+function deleteMedicine(medicineId) {
+    if (confirm('Are you sure you want to delete this medicine?')) {
+        // Create a form and submit it to the delete endpoint
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/delete_medicine/' + medicineId;
+        
+        // Add hidden input for method override if needed
+        const methodInput = document.createElement('input');
+        methodInput.type = 'hidden';
+        methodInput.name = '_method';
+        methodInput.value = 'DELETE';
+        form.appendChild(methodInput);
+        
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+        document.addEventListener('DOMContentLoaded', function() {
+            // Section switching
+            const sections = {
+                dashboard: document.querySelector('.dashboard-section'),
+                 inventory: document.querySelector('#inventory'), 
+                medicines: document.querySelector('.medicines-section'),
+                retailers: document.querySelector('.retailers-section'),
+                orders: document.querySelector('.orders-section'),
+                invoices: document.querySelector('.invoices-section'),
+                history: document.querySelector('.history-section'),
+                reports: document.querySelector('.reports-section')
+            };
+            
+            const menuItems = document.querySelectorAll('.distributor-menu li a');
+            
+            function showSection(sectionId) {
+                // Hide all sections
+                Object.values(sections).forEach(section => {
+                    section.style.display = 'none';
+                });
+                
+                // Show selected section
+                if (sections[sectionId]) {
+                    sections[sectionId].style.display = 'block';
+                }
+                
+                // Update active menu item
+                menuItems.forEach(item => {
+                    item.parentElement.classList.remove('active');
+                    if (item.getAttribute('href') === `#${sectionId}`) {
+                        item.parentElement.classList.add('active');
+                    }
+                });
+            }
+            
+            // Handle menu clicks
+            menuItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const sectionId = this.getAttribute('href').substring(1);
+                    if (sectionId === 'logoutBtn') return;
+                    showSection(sectionId);
+                });
+            });
+            
+            // Show dashboard by default
+            showSection('dashboard');
+            
+            // Logout functionality
+            const logoutBtn = document.getElementById('logoutBtn');
+            const logoutModal = document.getElementById('logoutModal');
+            const cancelLogout = document.getElementById('cancelLogout');
+            const confirmLogout = document.getElementById('confirmLogout');
+            
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    logoutModal.style.display = 'block';
+                });
+            }
+            
+            if (cancelLogout) {
+                cancelLogout.addEventListener('click', function() {
+                    logoutModal.style.display = 'none';
+                });
+            }
+            
+            if (confirmLogout) {
+                confirmLogout.addEventListener('click', function() {
+                    window.location.href = 'base.html';
+                });
+            }
+            
+            window.addEventListener('click', function(event) {
+                if (event.target === logoutModal) {
+                    logoutModal.style.display = 'none';
+                }
+            });
+            
+            // Filter functionality
+            const orderFilter = document.getElementById('orderFilter');
+            if (orderFilter) {
+                orderFilter.addEventListener('change', function() {
+                    const status = this.value;
+                    const rows = document.querySelectorAll('.orders-section .distributor-table tbody tr');
+                    
+                    rows.forEach(row => {
+                        const rowStatus = row.querySelector('.status-badge')?.className.includes(status);
+                        if (status === 'all' || rowStatus || (status === 'pending' && row.querySelector('.process-btn'))) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+                });
+            }
+            
+            // Search functionality for medicines
+            const medicineSearch = document.getElementById('medicineSearch');
+            if (medicineSearch) {
+                medicineSearch.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase();
+                    const rows = document.querySelectorAll('.medicines-section .distributor-table tbody tr');
+                    
+                    rows.forEach(row => {
+                        const text = row.textContent.toLowerCase();
+                        if (text.includes(searchTerm)) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+                });
+            }
+            
+            // Add medicine button
+           // Add medicine button
+const addMedicineBtn = document.getElementById('addMedicineBtn');
+if (addMedicineBtn) {
+    addMedicineBtn.addEventListener('click', function() {
+         alert('add new medicine ');
+          showMedicineModal(); 
+         // This will open the modal in "add new" mode
+    });
+}
+            
+            // Create invoice button
+            const createInvoiceBtn = document.getElementById('createInvoiceBtn');
+            if (createInvoiceBtn) {
+                createInvoiceBtn.addEventListener('click', function() {
+                    // In a real app, this would show a modal or redirect to create invoice
+                    alert('Create new invoice ');
+                });
+            }
+        });
+        
+        // Medicine functions
+        function viewMedicine(medicineId) {
+            window.location.href = `/distributor/medicine/${medicineId}`;
+        }
+        
+        function editMedicine(medicineId) {
+            window.location.href = `/distributor/medicine/${medicineId}/edit`;
+        }
+        
+        function deleteMedicine(medicineId) {
+    if (confirm('Are you sure you want to delete this medicine?')) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/delete_medicine/' + medicineId;
+
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+        // Retailer functions
+        function viewRetailer(retailerId) {
+            window.location.href = `/distributor/retailer/${retailerId}`;
+        }
+        
+        function editRetailer(retailerId) {
+            window.location.href = `/distributor/retailer/${retailerId}/edit`;
+        }
+        
+        // Order functions
+        function viewOrder(orderId) {
+            window.location.href = `/distributor/order/${orderId}`;
+        }
+        
+        
+        
+        // Invoice functions
+        function viewInvoice(invoiceId) {
+            window.location.href = `/distributor/invoice/${invoiceId}`;
+        }
+        // Sidebar toggle functionality
+const menuToggle = document.querySelector('.menu-toggle');
+const sidebar = document.querySelector('.distributor-sidebar');
+const mainContent = document.querySelector('.distributor-main');
+
+if (menuToggle && sidebar && mainContent) {
+    menuToggle.addEventListener('click', function() {
+        sidebar.classList.toggle('collapsed');
+        mainContent.classList.toggle('expanded');
+    });
+}
+
+    // Update the viewOrderDetails function to use the button's data attribute
+    function viewOrderDetails(orderId) {
+    fetch(`/order_details/${orderId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const order = data.order;
+                const modal = document.getElementById('orderDetailsModal');
+                const content = document.getElementById('orderDetailsContent');
+                
+                // Build the order details HTML
+                let html = `
+                    <div class="order-details">
+                        <h3>Order #${order.order_id}</h3>
+                        <p><strong>Date:</strong> ${new Date(order.order_date).toLocaleDateString()}</p>
+                        <p><strong>Status:</strong> <span class="status-badge ${order.status.toLowerCase()}">${order.status}</span></p>
+                        <p><strong>Retailer:</strong> ${order.retailer.business_name}</p>
+                        <p><strong>Total Amount:</strong> ₹${order.total_amount.toFixed(2)}</p>
+                        
+                        <h4>Items:</h4>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Medicine</th>
+                                    <th>Quantity</th>
+                                    <th>Price</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                
+                order.items.forEach(item => {
+                    html += `
+                        <tr>
+                            <td>${item.medicine.name}</td>
+                            <td>${item.quantity}</td>
+                            <td>₹${item.price.toFixed(2)}</td>
+                            <td>₹${(item.quantity * item.price).toFixed(2)}</td>
+                        </tr>
+                    `;
+                });
+                
+                html += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                
+                content.innerHTML = html;
+                modal.style.display = 'block';
+            } else {
+                alert('Error loading order details: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error loading order details');
+        });
+}
+
+
+// Close modals
+document.querySelectorAll('.close-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.modal-overlay').forEach(modal => {
+            modal.style.display = 'none';
+        });
+    });
+});
+// In distributor_dashboard.js
+function processOrder(button) {
+    const orderId = button.getAttribute('data-order-id');
+    if (confirm('Are you sure you want to process this order?')) {
+        fetch(`/process_order/${orderId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Order processed successfully!');
+                window.location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error processing order');
+        });
+    }
+}
+function shipOrder(button) {
+    const orderId = button.getAttribute('data-order-id');
+    if (confirm('Are you sure you want to mark this order as shipped?')) {
+        fetch(`/ship_order/${orderId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Order marked as shipped! Retailer has been notified.');
+                window.location.reload();
+            } else {
+                alert('Error shipping order: ' + data.message);
+            }
+        });
+    }
+}
+
+// View payment proof
+// Load pending payments
+function loadPendingPayments() {
+    fetch('/pending_payments')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const tableBody = document.getElementById('pendingPayments');
+                tableBody.innerHTML = '';
+                
+                if (data.payments.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No pending payments</td></tr>';
+                    return;
+                }
+                
+                data.payments.forEach(payment => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>#${payment.payment_id}</td>
+                        <td>INV-${payment.invoice_id}</td>
+                        <td>${payment.retailer.business_name}</td>
+                        <td>₹${payment.amount.toFixed(2)}</td>
+                        <td>${new Date(payment.submitted_at).toLocaleString()}</td>
+                        <td>
+                            <button class="btn-action view-btn" onclick="viewPaymentProof(${payment.payment_id})">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            }
+        });
+}
+
+// View payment proof
+// View payment proof
+function viewPaymentProof(paymentId) {
+    fetch(`/payment_proof/${paymentId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const modal = document.getElementById('paymentProofModal');
+                const img = document.getElementById('paymentProofImage');
+                
+                img.src = `/uploads/payments/${data.payment.proof_path}`;
+                modal.style.display = 'block';
+            }
+        });
+}
+
+// Verify payment (approve/reject)
+// Update the verifyPayment function
+function verifyPayment(paymentId, action) {
+    if (confirm(`Are you sure you want to ${action} this payment?`)) {
+        fetch(`/verify_payment/${paymentId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ 
+                action: action,
+                reason: action === 'reject' ? 'Please contact distributor or make payment again' : ''
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(`Payment ${action}d successfully`);
+                window.location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error processing payment');
+        });
+    }
+}
+// Or if you're using the approve_receipt endpoint:
+function approveReceipt(paymentId, action) {
+    if (confirm(`Are you sure you want to ${action} this payment?`)) {
+        fetch(`/verify_payment/${paymentId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ 
+                action: action,
+                reason: action === 'reject' ? 'Please contact distributor or make payment again' : ''
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(`Payment ${action}d successfully`);
+                window.location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error processing payment');
+        });
+    }
+}
+document.addEventListener('DOMContentLoaded', function() {
+    // Close payment proof modal
+    document.querySelectorAll('.close-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.getElementById('paymentProofModal').style.display = 'none';
+        });
+    });
+});
+// Add to the JavaScript section
+function showInventoryModal(inventoryId = null) {
+    const modal = document.getElementById('inventoryModal');
+    const form = document.getElementById('inventoryForm');
+    const title = document.getElementById('inventoryModalTitle');
+
+    form.reset();
+
+    if (inventoryId) {
+        title.textContent = 'Edit Inventory Item';
+        form.action = '/update_inventory/' + inventoryId;
+        
+        fetch('/get_inventory/' + inventoryId)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const item = data.item;
+                    document.getElementById('inventoryId').value = item.inventory_id;
+                    document.getElementById('inventoryMedicine').value = item.medicine_id;
+                    document.getElementById('inventoryBatch').value = item.batch_number;
+                    document.getElementById('inventoryExpiry').value = item.expiry_date;
+                    document.getElementById('inventoryQuantity').value = item.quantity;
+                    document.getElementById('inventoryThreshold').value = item.threshold;
+                }
+            });
+    } else {
+        title.textContent = 'Add Inventory Item';
+        form.action = '/add_inventory';
+    }
+
+    modal.style.display = 'block';
+}
+
+function deleteInventoryItem(inventoryId) {
+    if (confirm('Are you sure you want to delete this inventory item?')) {
+        fetch('/delete_inventory/' + inventoryId, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        });
+    }
+}
+
+// Add this to your existing DOMContentLoaded event listener
+document.addEventListener('DOMContentLoaded', function() {
+    // Update inventory status periodically (every hour)
+    setInterval(() => {
+        fetch('/update_inventory_status', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    console.log('Inventory status updated');
+                }
+            });
+    }, 3600000); // 1 hour
+    
+    // Initial update
+    fetch('/update_inventory_status', { method: 'POST' });
+});
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelector('#payments').style.display = 'block';
+  });
+  // Add this to your existing JavaScript section
+function filterOrders(filterType) {
+    const rows = document.querySelectorAll('#history .distributor-table tbody tr');
+    const today = new Date();
+    
+    rows.forEach(row => {
+        const status = row.getAttribute('data-status');
+        const orderDate = new Date(row.getAttribute('data-date'));
+        const daysDiff = Math.floor((today - orderDate) / (1000 * 60 * 60 * 24));
+        
+        let shouldShow = false;
+        
+        switch(filterType) {
+            case 'all':
+                shouldShow = true;
+                break;
+            case 'last30':
+                shouldShow = daysDiff <= 30;
+                break;
+            case 'last90':
+                shouldShow = daysDiff <= 90;
+                break;
+            case 'pending':
+                shouldShow = status === 'pending';
+                break;
+            case 'processed':
+                shouldShow = status === 'processed';
+                break;
+            case 'shipped':
+                shouldShow = status === 'shipped';
+                break;
+            case 'delivered':
+                shouldShow = status === 'delivered';
+                break;
+            default:
+                shouldShow = true;
+        }
+        
+        row.style.display = shouldShow ? '' : 'none';
+    });
+}
+
+// Update the showSection function to load orders when history section is shown
+function showSection(sectionId) {
+    // Hide all sections
+    Object.values(sections).forEach(section => {
+        section.style.display = 'none';
+    });
+    
+    // Show selected section
+    if (sections[sectionId]) {
+        sections[sectionId].style.display = 'block';
+        
+        // If showing history section, refresh the data
+        if (sectionId === 'history') {
+            // You could add an AJAX call here to refresh data if needed
+        }
+    }
+    
+    // Update active menu item
+    menuItems.forEach(item => {
+        item.parentElement.classList.remove('active');
+        if (item.getAttribute('href') === `#${sectionId}`) {
+            item.parentElement.classList.add('active');
+        }
+    });
+}
+// Add this to your existing JavaScript section
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize charts when reports section is shown
+    const reportsSection = document.getElementById('reports');
+    const observer = new MutationObserver(function(mutations) {
+        if (reportsSection.style.display !== 'none') {
+            loadReportsData();
+        }
+    });
+    observer.observe(reportsSection, { attributes: true, attributeFilter: ['style'] });
+
+    // Refresh button
+    document.getElementById('refreshReports').addEventListener('click', loadReportsData);
+
+    // Export buttons
+    document.getElementById('exportExcel').addEventListener('click', exportToExcel);
+    document.getElementById('exportPDF').addEventListener('click', exportToPDF);
+
+    // Chart instances
+    let salesChart, topMedicinesChart, retailerChart;
+
+    function loadReportsData() {
+        fetch('/distributor/reports-data')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    renderCharts(data);
+                } else {
+                    console.error('Error loading reports data:', data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error loading reports:', error);
+            });
+    }
+
+    function renderCharts(data) {
+        // Destroy existing charts if they exist
+        if (salesChart) salesChart.destroy();
+        if (topMedicinesChart) topMedicinesChart.destroy();
+        if (retailerChart) retailerChart.destroy();
+
+        // Sales Overview Chart (Line Chart)
+        const salesCtx = document.getElementById('salesChart').getContext('2d');
+        salesChart = new Chart(salesCtx, {
+            type: 'line',
+            data: {
+                labels: data.sales_data.dates,
+                datasets: [{
+                    label: 'Daily Sales (₹)',
+                    data: data.sales_data.amounts,
+                    backgroundColor: 'rgba(81, 182, 182, 0.2)',
+                    borderColor: 'rgba(81, 182, 182, 1)',
+                    borderWidth: 2,
+                    tension: 0.1,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '₹' + value;
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return 'Sales: ₹' + context.raw.toFixed(2);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Top Selling Medicines Chart (Bar Chart)
+        const topMedCtx = document.getElementById('topMedicinesChart').getContext('2d');
+        topMedicinesChart = new Chart(topMedCtx, {
+            type: 'bar',
+            data: {
+                labels: data.top_medicines.names,
+                datasets: [{
+                    label: 'Units Sold',
+                    data: data.top_medicines.quantities,
+                    backgroundColor: 'rgba(153, 217, 217, 0.7)',
+                    borderColor: 'rgba(81, 182, 182, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y', // Horizontal bars
+                scales: {
+                    x: {
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            afterLabel: function(context) {
+                                const index = context.dataIndex;
+                                return `Revenue: ₹${data.top_medicines.revenues[index].toFixed(2)}`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Retailer Order Volume Chart (Doughnut Chart)
+        const retailerCtx = document.getElementById('retailerChart').getContext('2d');
+        retailerChart = new Chart(retailerCtx, {
+            type: 'doughnut',
+            data: {
+                labels: data.retailer_orders.names,
+                datasets: [{
+                    data: data.retailer_orders.counts,
+                    backgroundColor: [
+                        'rgba(81, 182, 182, 0.7)',
+                        'rgba(153, 217, 217, 0.7)',
+                        'rgba(76, 175, 80, 0.7)',
+                        'rgba(255, 152, 0, 0.7)',
+                        'rgba(244, 67, 54, 0.7)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            afterLabel: function(context) {
+                                const index = context.dataIndex;
+                                return `Total: ₹${data.retailer_orders.amounts[index].toFixed(2)}`;
+                            }
+                        }
+                    },
+                    legend: {
+                        position: 'right'
+                    }
+                }
+            }
+        });
+    }
+
+    function exportToExcel() {
+        fetch('/distributor/reports-data')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Create a workbook
+                    const wb = XLSX.utils.book_new();
+                    
+                    // Sales data worksheet
+                    const salesWS = XLSX.utils.json_to_sheet(
+                        data.sales_data.dates.map((date, i) => ({
+                            Date: date,
+                            'Sales Amount (₹)': data.sales_data.amounts[i]
+                        }))
+                    );
+                    XLSX.utils.book_append_sheet(wb, salesWS, "Sales Data");
+                    
+                    // Top medicines worksheet
+                    const medsWS = XLSX.utils.json_to_sheet(
+                        data.top_medicines.names.map((name, i) => ({
+                            Medicine: name,
+                            'Units Sold': data.top_medicines.quantities[i],
+                            'Revenue (₹)': data.top_medicines.revenues[i]
+                        }))
+                    );
+                    XLSX.utils.book_append_sheet(wb, medsWS, "Top Medicines");
+                    
+                    // Retailers worksheet
+                    const retailersWS = XLSX.utils.json_to_sheet(
+                        data.retailer_orders.names.map((name, i) => ({
+                            Retailer: name,
+                            'Order Count': data.retailer_orders.counts[i],
+                            'Total Amount (₹)': data.retailer_orders.amounts[i]
+                        }))
+                    );
+                    XLSX.utils.book_append_sheet(wb, retailersWS, "Retailer Orders");
+                    
+                    // Export the workbook
+                    XLSX.writeFile(wb, `MedoraX_Reports_${new Date().toISOString().split('T')[0]}.xlsx`);
+                }
+            });
+    }
+
+    function exportToPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        // Title
+        doc.setFontSize(20);
+        doc.setTextColor(81, 182, 182);
+        doc.text('MedoraX - Distributor Reports', 105, 20, { align: 'center' });
+        
+        doc.setFontSize(12);
+        doc.setTextColor(0, 0, 0);
+        doc.text(`Generated on: ${new Date().toLocaleDateString()}`, 105, 30, { align: 'center' });
+        
+        // Sales chart image
+        const salesCanvas = document.getElementById('salesChart');
+        const salesImg = salesCanvas.toDataURL('image/png');
+        doc.addImage(salesImg, 'PNG', 15, 40, 180, 80);
+        
+        // Top medicines chart image
+        const medsCanvas = document.getElementById('topMedicinesChart');
+        const medsImg = medsCanvas.toDataURL('image/png');
+        doc.addPage();
+        doc.addImage(medsImg, 'PNG', 15, 40, 180, 80);
+        
+        // Retailer chart image
+        const retailerCanvas = document.getElementById('retailerChart');
+        const retailerImg = retailerCanvas.toDataURL('image/png');
+        doc.addPage();
+        doc.addImage(retailerImg, 'PNG', 15, 40, 180, 80);
+        
+        // Save the PDF
+        doc.save(`MedoraX_Reports_${new Date().toISOString().split('T')[0]}.pdf`);
+    }
+});
+// Retailer filter functionality
+document.getElementById('retailerFilter').addEventListener('change', function() {
+    const filterValue = this.value;
+    const rows = document.querySelectorAll('#retailers .distributor-table tbody tr');
+    
+    rows.forEach(row => {
+        const status = row.getAttribute('data-status');
+        
+        if (filterValue === 'all' || 
+            (filterValue === 'active' && status === 'approved') ||
+            (filterValue === 'inactive' && status !== 'approved')) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+});
+
+   
+ 
+    // Optional: Close modal when clicking outside the modal content
+   
+
+
+
+    </script>
+    
+</body>
+</html>
+

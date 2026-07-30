@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Invoice #{{ invoice.invoice_id }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; }
+        .invoice { max-width: 800px; margin: 0 auto; border: 1px solid #eee; padding: 20px; }
+        .header { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .company { font-weight: bold; font-size: 1.2em; }
+        .details { margin: 20px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .total { font-weight: bold; text-align: right; }
+        .footer { margin-top: 30px; text-align: center; font-size: 0.8em; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="invoice">
+        <div class="header">
+            <div class="company">
+                <h2>MedoraX</h2>
+                <p>Pharma Distribution</p>
+                
+            </div>
+            <div>
+                <h3>INVOICE #{{ invoice.invoice_id }}</h3>
+                <p>Date: {{ invoice.created_at.strftime('%d %b %Y') if invoice.created_at else 'N/A' }}</p>
+
+                <p>Status: {{ invoice.order.status }}</p>
+            </div>
+        </div>
+
+        
+        <table style="width: 100%; margin-bottom: 20px;">
+  <tr>
+    <td style="vertical-align: top; width: 50%;">
+      <strong>Distributor:</strong><br>
+      <p>Name:{{ invoice.distributor.business_name.upper() }}</p>
+                <p>Phone no:{{ invoice.distributor.phone }}</p>
+                <p>Email id:{{invoice.distributor.email}}</p>
+                <p>Drug License no:{{invoice.distributor.drug_license_number}}</p>
+    </td>
+
+    <td style="vertical-align: top; width: 50%;">
+      <strong>Retailer:</strong><br>
+      <p>Name:{{ invoice.order.retailer.business_name.upper() }}</p>
+                <p>Phone no:{{ invoice.order.retailer.phone }}</p>
+                <p>Email id:{{invoice.retailer.email}}</p>
+                <p>Drug license no:{{invoice.retailer.business_license_number}}</p>
+                <p>Address:{{invoice.retailer.address}}</p>
+    </td>
+  </tr>
+</table>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in invoice.order.items %}
+                <tr>
+                    <td>{{ item.medicine.name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>₹{{ "%.2f"|format(item.price) }}</td>
+                    <td>₹{{ "%.2f"|format(item.price * item.quantity) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3" class="total">Subtotal:</td>
+                    <td>₹{{ "%.2f"|format(invoice.amount) }}</td>
+                </tr>
+                <tr>
+                    <td colspan="3" class="total">Tax (12%):</td>
+                    <td>₹27.2568</td>
+                </tr>
+                <tr>
+                    <td colspan="3" class="total">Grand Total:</td>
+                    <td>₹{{ "%.2f"|format(invoice.amount+27.2568) }}</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="footer">
+            <p>Thank you for your business!</p>
+            <p>This is a computer generated invoice and does not require a signature.</p>
+        </div>
+    </div>
+</body>
+</html>

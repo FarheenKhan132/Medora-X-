@@ -1,0 +1,132 @@
+{% extends 'retailer_dashboard.html' %}
+
+{% block content %}
+<h2>Invoices</h2>
+
+<table border="1" cellpadding="10">
+    <thead>
+        <tr>
+            <th>Invoice ID</th>
+            <th>Order ID</th>
+            <th>Total Amount</th>
+            <th>Status</th>
+            <th>Invoice Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for invoice in invoices %}
+        <tr>
+            <td>{{ invoice.id }}</td>
+            <td>{{ invoice.order_id }}</td>
+            <td>{{ invoice.total_amount }}</td>
+            <td>{{ invoice.status }}</td>
+            <td>{{ invoice.invoice_date.strftime('%Y-%m-%d') if invoice.invoice_date else '' }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5">No invoices found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+<!-- Replace the entire invoices-section with this code -->
+<section id="invoices" class="invoices-section" style="display: none;">
+    <div class="retailer-header">
+        <h1>My Invoices</h1>
+    </div>
+
+    <div class="retailer-section">
+        <div class="retailer-table-container">
+            <table class="retailer-table">
+                <thead>
+                    <tr>
+                        <th>Invoice ID</th>
+                        <th>Order ID</th>
+                        <th>Date</th>
+                        <th>Distributor</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if invoices %}
+                        {% for invoice in invoices %}
+                        <tr>
+                            <td>#{{ invoice.invoice_id }}</td>
+                            <td>#{{ invoice.order.order_id }}</td>
+                            <td>{{ invoice.created_at.strftime('%d %b %Y') if invoice.created_at else 'N/A' }}</td>
+                            <td>{{ invoice.distributor.business_name if invoice.distributor else 'N/A' }}</td>
+                            <td>₹{{ "%.2f"|format(invoice.amount or 0.0) }}</td>
+                            <td>
+                                <span class="status-badge {{ invoice.payment_status|lower|replace(' ', '-') }}">
+                                    {{ invoice.payment_status }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if invoice.payment_status == 'Paid' %}
+                                    <a href="{{ url_for('download_invoice', invoice_id=invoice.invoice_id) }}" 
+                                       class="btn-action" title="Download Invoice">
+                                        <i class="fas fa-download"></i>
+                                    </a>
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" style="text-align: center;">No invoices found</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+ <section id="invoices" class="invoices-section" style="display: none;">
+    <div class="distributor-header">
+        <h1>My Invoices</h1>
+    </div>
+
+    <div class="distributor-section">
+        <div class="distributor-table-container">
+            <table class="distributor-table">
+                <thead>
+                    <tr>
+                        <th>Invoice ID</th>
+                        <th>Order ID</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="invoiceTableBody">
+                    {% if invoices %}
+                        {% for invoice in invoices %}
+                        <tr>
+                            <td>{{ invoice.invoice_id }}</td>
+                            <td>{{ invoice.order_id }}</td>
+                            <td>₹{{ "%.2f"|format(invoice.amount or 0.0) }}</td>
+
+                            <td>{{ invoice.payment_status }}</td>
+                            <td>{{ invoice.created_at.strftime('%Y-%m-%d') if invoice.created_at else 'N/A' }}</td>
+
+                            <td>
+                                <a href="{{ url_for('download_invoice', invoice_id=invoice.invoice_id) }}" class="btn btn-sm btn-primary">Download</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6">No invoices found.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
